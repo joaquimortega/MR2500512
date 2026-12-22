@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Carleson.Poisson
-import OrtegaCerdaSeip.Carleson.Sequences
+module
+
+public import OrtegaCerdaSeip.Carleson.Poisson
+public import OrtegaCerdaSeip.Carleson.Sequences
 
 /-!
 # M06 (Products) — Carleson tools for Blaschke products
@@ -23,7 +25,7 @@ built on M03 (`Carleson/*`):
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

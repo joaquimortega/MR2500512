@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Foundations.Basic
-import OrtegaCerdaSeip.Foundations.Polar
+module
+
+public import OrtegaCerdaSeip.Foundations.Basic
+public import OrtegaCerdaSeip.Foundations.Polar
 
 /-!
 # M01 (Foundations) — Local L² estimates for holomorphic functions
@@ -33,7 +35,7 @@ integrated over the radius with the polar-coordinate formulas of BOC M02 (`Found
 open MeasureTheory Metric Set Complex
 open scoped ENNReal NNReal ComplexConjugate Topology
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

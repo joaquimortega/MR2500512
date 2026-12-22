@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Bernstein.PhragmenLindelof
+module
+
+public import OrtegaCerdaSeip.Bernstein.PhragmenLindelof
 
 /-!
 # M02 (Bernstein) — The Bernstein-type estimate of Lemma 5 (p. 413)
@@ -30,7 +32,7 @@ vacuous: `σ` can exceed `1` across `ℝ` (`σ(i, -i) = 2`).  For `σ ≥ 1` the
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Lemma3.Potential
-import OrtegaCerdaSeip.Products.BlaschkeCarleson
-import OrtegaCerdaSeip.Carleson.Poisson
-import OrtegaCerdaSeip.Carleson.Sequences
-import OrtegaCerdaSeip.Sufficiency.PoissonIntegrals
+module
+
+public import OrtegaCerdaSeip.Lemma3.Potential
+public import OrtegaCerdaSeip.Products.BlaschkeCarleson
+public import OrtegaCerdaSeip.Carleson.Poisson
+public import OrtegaCerdaSeip.Carleson.Sequences
+public import OrtegaCerdaSeip.Sufficiency.PoissonIntegrals
 
 /-!
 # M12 (Sufficiency) — potentials: Poisson identities, `U_1 = π|Im z|`, and `Φ + U_m`
@@ -43,7 +45,7 @@ Notation: `λ = ξ + iη ∈ Λ`, `s = |η|`, `P_s(t − ξ) = s/(π((t − ξ)�
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

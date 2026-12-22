@@ -3,11 +3,13 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Foundations.Basic
-import OrtegaCerdaSeip.Foundations.Wirtinger
-import OrtegaCerdaSeip.Foundations.Polar
-import OrtegaCerdaSeip.Foundations.LocalEstimates
-import OrtegaCerdaSeip.Foundations.Pompeiu
+module
+
+public import OrtegaCerdaSeip.Foundations.Basic
+public import OrtegaCerdaSeip.Foundations.Wirtinger
+public import OrtegaCerdaSeip.Foundations.Polar
+public import OrtegaCerdaSeip.Foundations.LocalEstimates
+public import OrtegaCerdaSeip.Foundations.Pompeiu
 
 /-!
 # M01 (Foundations) — Weyl's lemma for `∂̄` and an L² removable-singularity theorem
@@ -30,7 +32,7 @@ are in `Foundations/Basic.lean`.
 open MeasureTheory Metric Set Complex
 open scoped ENNReal NNReal ComplexConjugate Topology
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

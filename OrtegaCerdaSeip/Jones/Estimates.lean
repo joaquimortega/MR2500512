@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Jones.Basic
-import OrtegaCerdaSeip.Jones.LayerCake
+module
+
+public import OrtegaCerdaSeip.Jones.Basic
+public import OrtegaCerdaSeip.Jones.LayerCake
 
 /-!
 # M04 (Jones) — the bound on the strip `0 ≤ Im z ≤ 2` and the decay `O(|z|⁻²)`
@@ -25,7 +27,7 @@ constant".  Both are proved here for `ρ` carried by `{Im ≥ 10}`:
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

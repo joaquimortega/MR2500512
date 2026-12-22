@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Carleson.Basic
-import OrtegaCerdaSeip.Foundations.Polar
+module
+
+public import OrtegaCerdaSeip.Carleson.Basic
+public import OrtegaCerdaSeip.Foundations.Polar
 
 /-!
 # M03 (Carleson) — Separated sequences and Carleson sequences
@@ -25,7 +27,7 @@ See `blueprint/M03_Carleson.md` (§1.6).
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

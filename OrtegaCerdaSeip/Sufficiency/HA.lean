@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Sufficiency.HADensity
-import OrtegaCerdaSeip.Sufficiency.HAPerturb
+module
+
+public import OrtegaCerdaSeip.Sufficiency.HADensity
+public import OrtegaCerdaSeip.Sufficiency.HAPerturb
 
 /-!
 # M13 (Sufficiency) — the function `H_Λ`
@@ -38,7 +40,7 @@ shift, M14), we construct an entire `H` vanishing on `Λ` with
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

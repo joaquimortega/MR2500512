@@ -3,12 +3,14 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Sufficiency.HA
-import OrtegaCerdaSeip.Lemma4.Main
-import OrtegaCerdaSeip.Bernstein.NormalFamily
-import OrtegaCerdaSeip.Foundations.Weyl
-import OrtegaCerdaSeip.Foundations.HoloKernel
-import OrtegaCerdaSeip.Interpolation.Basic
+module
+
+public import OrtegaCerdaSeip.Sufficiency.HA
+public import OrtegaCerdaSeip.Lemma4.Main
+public import OrtegaCerdaSeip.Bernstein.NormalFamily
+public import OrtegaCerdaSeip.Foundations.Weyl
+public import OrtegaCerdaSeip.Foundations.HoloKernel
+public import OrtegaCerdaSeip.Interpolation.Basic
 
 /-!
 # M14 (Sufficiency) — Theorem 1, sufficiency
@@ -35,7 +37,7 @@ See `blueprint/M14_Sufficiency.md`.  Paper, p. 407 (vertical shifts) and p. 410.
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

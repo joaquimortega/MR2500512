@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Defs
+module
+
+public import OrtegaCerdaSeip.Defs
 
 /-!
 # M06 (Products) — genus-one canonical products
@@ -28,7 +30,7 @@ with simple zeros (`hasDerivAt_canonicalProd_of_mem`), `log|P| = ∑ (log|1 − 
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

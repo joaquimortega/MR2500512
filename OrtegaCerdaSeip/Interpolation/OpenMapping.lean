@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Interpolation.Basic
+module
+
+public import OrtegaCerdaSeip.Interpolation.Basic
 
 /-!
 # M09 (Interpolation) — The interpolation constant (open mapping theorem)
@@ -26,7 +28,7 @@ choosing the entire extension of a function on `ℝ`.
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate BoundedContinuousFunction
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

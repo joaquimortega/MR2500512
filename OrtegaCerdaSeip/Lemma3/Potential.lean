@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Lemma3.Partition
+module
+
+public import OrtegaCerdaSeip.Lemma3.Partition
 
 /-!
 # M07 (Lemma 3) — the potential `U` and the Cauchy-type integral `G`
@@ -24,7 +26,7 @@ See `blueprint/M07_Lemma3.md`, §1.5–§1.8.  Paper, pp. 405–407.
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

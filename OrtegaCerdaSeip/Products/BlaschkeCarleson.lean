@@ -3,9 +3,11 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Products.Blaschke
-import OrtegaCerdaSeip.Products.Canonical
-import OrtegaCerdaSeip.Products.BlaschkeAux
+module
+
+public import OrtegaCerdaSeip.Products.Blaschke
+public import OrtegaCerdaSeip.Products.Canonical
+public import OrtegaCerdaSeip.Products.BlaschkeAux
 
 /-!
 # M06 (Products) — Blaschke products of Carleson sequences
@@ -31,7 +33,7 @@ The extra hypothesis `IsHypSeparated` follows from the hypotheses of Theorem 1.
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

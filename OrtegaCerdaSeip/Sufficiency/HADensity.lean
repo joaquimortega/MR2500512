@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Sufficiency.HAAux
+module
+
+public import OrtegaCerdaSeip.Sufficiency.HAAux
 
 /-!
 # M13 (Sufficiency) — the parameters `A` and `R`: Poisson sums over `Λ`
@@ -21,7 +23,7 @@ the summability of the real families (`summable_and_tsum_le_of_ennreal`).
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

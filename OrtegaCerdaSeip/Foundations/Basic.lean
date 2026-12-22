@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Defs
+module
+
+public import OrtegaCerdaSeip.Defs
 
 /-!
 # M01 (Foundations) — Auxiliary definitions for the copied foundation files
@@ -20,7 +22,7 @@ as in MR1949832 (`OC.lap` in `Foundations/Basic.lean`, `OC.IsWeakDbarSol` in `De
 open MeasureTheory Metric Set Complex
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

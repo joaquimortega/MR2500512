@@ -3,9 +3,11 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Carleson.Poisson
-import OrtegaCerdaSeip.Foundations.HoloKernel
-import OrtegaCerdaSeip.Foundations.Weyl
+module
+
+public import OrtegaCerdaSeip.Carleson.Poisson
+public import OrtegaCerdaSeip.Foundations.HoloKernel
+public import OrtegaCerdaSeip.Foundations.Weyl
 
 /-!
 # M05 (Lemma 4) — the kernel `sin ε w / (π ε w²)` and the operator `u = k * (θ ν)`
@@ -23,7 +25,7 @@ See `blueprint/M05_Lemma4.md` (§1.1–§1.2).
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Interpolation.OpenMapping
-import OrtegaCerdaSeip.Products.Blaschke
-import OrtegaCerdaSeip.Sampling.Lemma5
+module
+
+public import OrtegaCerdaSeip.Interpolation.OpenMapping
+public import OrtegaCerdaSeip.Products.Blaschke
+public import OrtegaCerdaSeip.Sampling.Lemma5
 
 /-!
 # M10 (Necessity) — An interpolating sequence is separated and two-sided Carleson
@@ -34,7 +36,7 @@ We prove the needed (easy) half of Carleson's theorem instead.
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

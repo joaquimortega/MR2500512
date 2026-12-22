@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Sufficiency.HAAux
+module
+
+public import OrtegaCerdaSeip.Sufficiency.HAAux
 
 /-!
 # M13 (Sufficiency) — the perturbed zeros: near/far bookkeeping
@@ -26,7 +28,7 @@ uniformly in `z` (`exists_abs_tsum_log_norm_sub_le`).
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

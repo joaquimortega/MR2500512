@@ -3,9 +3,11 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Foundations.Basic
-import OrtegaCerdaSeip.Foundations.Wirtinger
-import OrtegaCerdaSeip.Foundations.Polar
+module
+
+public import OrtegaCerdaSeip.Foundations.Basic
+public import OrtegaCerdaSeip.Foundations.Wirtinger
+public import OrtegaCerdaSeip.Foundations.Polar
 
 /-!
 # M01 (Foundations) — Cauchy–Pompeiu formula and the Cauchy transform
@@ -28,7 +30,7 @@ are in `Foundations/Basic.lean`.
 open MeasureTheory Metric Set Complex
 open scoped ENNReal NNReal ComplexConjugate Topology Convolution
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 
