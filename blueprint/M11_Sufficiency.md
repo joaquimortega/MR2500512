@@ -17,8 +17,8 @@ theorem isInterpolation_of_one_lt_im (h : IsDiscreteSeq Λ) (hup : ∀ w ∈ Λ,
     (hi : ConditionI Λ) (hii : ConditionII Λ) : IsInterpolation Λ
 
 /-- The sequence `Λ₀` has finite upper density (p. 8). -/
-theorem upperDensity_ne_top_of_abs_im_le_one (hs : ∀ w ∈ Λ, |w.im| ≤ 1) (hi : ConditionI Λ) :
-    upperDensity Λ ≠ ⊤
+theorem upperDensity_ne_top_of_abs_im_le_one (h : IsDiscreteSeq Λ)
+    (hs : ∀ w ∈ Λ, |w.im| ≤ 1) (hi : ConditionI Λ) : upperDensity Λ ≠ ⊤
 
 /-- The sequence `Λ₀` is interpolating for `B_σ` if `σ / π` is greater than its density (p. 8;
 the paper compares the density with `σ`). -/

@@ -13,6 +13,14 @@ public import BernsteinAlgebra.SineType
 
 See `blueprint/M05_Union.md`.  Pages 6 and 7.  The bound (ii) of Lemma 3 is corrected: the printed
 one is false (`lemma3_printed_false`).
+
+## Implementation notes
+
+* NOTEBOOK. In the proof of Lemma 3 (p. 6) the constant `δ` of Lemma 4 applied to `Λ - z₀` depends
+  on `Im z₀`; following the constants of Lemma 4 costs a factor `e^{α |Im z₀|}`, which the corrected
+  bound allows.  Only `F` is translated, so that the constants of `Λ` are used throughout.
+* NOTEBOOK. In the proof of Theorem 2 the paper assumes tacitly `Λ₁ ∩ Λ₂ = ∅`; here `Λ₂` is
+  replaced by `Λ₂ \ Λ₁`.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology
@@ -32,7 +40,112 @@ theorem lemma3 (h : IsInterpolation Λ) :
     ∃ B C : ℝ, 0 < B ∧ 0 < C ∧ ∀ z₀ : ℂ, z₀ ∉ Λ → ∃ f : ℂ → ℂ, MemB f ∧ f z₀ = 1 ∧
       (∀ w ∈ Λ, f w = 0) ∧ ∀ d : ℝ, 0 < d → d ≤ 1 → (∀ w ∈ Λ, d ≤ ‖z₀ - w‖) →
         ∀ z : ℂ, ‖f z‖ * Real.exp (-C * |z.im|) ≤ B * Real.exp (C * |z₀.im|) / d := by
-  sorry
+  obtain ⟨α, c₀, hα, hc₀, hs⟩ := isWeaklySeparated_iff.1 h.isWeaklySeparated
+  have hcl : IsClosed Λ := h.isWeaklySeparated.isDiscreteSeq.isClosed
+  obtain ⟨c, K, hc, hK, H⟩ := lemma4
+  obtain ⟨M, σ, hM, hσ, hSI⟩ := stable_interpolation h (C := 1) one_pos
+  set c₁ := min (1 / 20) (c₀ * Real.exp (-α) / 10)
+  have hc₁0 : 0 < c₁ := by positivity
+  have hπ := Real.pi_pos
+  refine ⟨1 + K * M / (c * c₁), Real.pi + σ + α, by positivity, by positivity,
+    fun z₀ hz₀ ↦ ?_⟩
+  have hB1 : 1 ≤ 1 + K * M / (c * c₁) := le_add_of_nonneg_right (by positivity)
+  rcases Λ.eq_empty_or_nonempty with hΛ | hne
+  · refine ⟨fun _ ↦ 1, memB_const 1, rfl, by simp [hΛ], fun d hd hd1 _ z ↦ ?_⟩
+    rw [norm_one, one_mul, le_div_iff₀ hd]
+    have h1 : Real.exp (-(Real.pi + σ + α) * |z.im|) ≤ 1 :=
+      Real.exp_le_one_iff.2 (by nlinarith [abs_nonneg z.im])
+    have h2 : 1 ≤ Real.exp ((Real.pi + σ + α) * |z₀.im|) := Real.one_le_exp (by positivity)
+    exact ((mul_le_of_le_one_left hd.le h1).trans hd1).trans (one_le_mul_of_one_le_of_one_le hB1 h2)
+  set D := min 1 (infDist z₀ Λ)
+  have hD : 0 < D := lt_min one_pos ((hcl.notMem_iff_infDist_pos hne).1 hz₀)
+  set y := |z₀.im|
+  set δ := c₁ * Real.exp (-α * y) with hδdef
+  have hδ : 0 < δ := by positivity
+  have hexp : Real.exp (-α * y) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith [abs_nonneg z₀.im])
+  have hδ20 : δ ≤ 1 / 20 :=
+    (mul_le_of_le_one_right hc₁0.le hexp).trans (min_le_left _ _)
+  obtain ⟨F, hF, hu, h0, ha, hb⟩ := H ((fun w ↦ w - z₀) '' Λ) δ hδ hδ20 (by
+    rintro _ ⟨a, haΛ, rfl⟩ _ ⟨b, hbΛ, rfl⟩ hai _ hab
+    have hba : b ≠ a := fun e ↦ hab (by rw [e])
+    have h2 : |a.im| ≤ y + 1 := by
+      have h3 : |a.im - z₀.im| < 1 := by simpa using hai
+      linarith [abs_sub_abs_le_abs_sub a.im z₀.im]
+    rw [sub_sub_sub_cancel_right]
+    refine le_trans ?_ (hs a haΛ b hbΛ hba)
+    have h4 : δ ≤ c₀ * Real.exp (-α) / 10 * Real.exp (-α * y) := by
+      rw [hδdef]; gcongr; exact min_le_right _ _
+    have h5 : Real.exp (-α) * Real.exp (-α * y) ≤ Real.exp (-α * |a.im|) := by
+      rw [← Real.exp_add]; exact Real.exp_le_exp.2 (by nlinarith)
+    nlinarith [mul_le_mul_of_nonneg_left h5 hc₀.le])
+  have hFw : ∀ w ∈ Λ, c * δ * D ≤ ‖F (w - z₀)‖ := by
+    intro w hw
+    have hDw : D ≤ ‖w - z₀‖ := by
+      rw [norm_sub_rev, ← dist_eq_norm]
+      exact (min_le_right _ _).trans (infDist_le_dist_of_mem hw)
+    have hmem : w - z₀ ∈ (fun w ↦ w - z₀) '' Λ := ⟨w, hw, rfl⟩
+    rcases le_or_gt δ ‖w - z₀‖ with h | h
+    · exact (mul_le_of_le_one_right (by positivity) (min_le_left _ _)).trans (ha _ hmem h)
+    · refine le_trans ?_ (hb _ hmem h)
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left ((mul_le_of_le_one_left hD.le (by linarith)).trans hDw)
+        hc.le
+  set Kv := Real.exp (α * y) / (c * c₁ * D) with hKv
+  have hKvinv : c * δ * D = Kv⁻¹ := by
+    rw [hKv, hδdef, neg_mul, Real.exp_neg, inv_div]; ring
+  obtain ⟨G, hG, hGv, hGb⟩ := hSI (fun w ↦ (F (w - z₀))⁻¹) Kv (by positivity) (fun w hw ↦ by
+    refine (mul_le_of_le_one_right (norm_nonneg _)
+      (Real.exp_le_one_iff.2 (by simp))).trans ?_
+    rw [norm_inv]
+    refine inv_le_of_inv_le₀ (by positivity) ?_
+    rw [← hKvinv]
+    exact hFw w hw)
+  refine ⟨fun z ↦ 1 - F (z - z₀) * G z,
+    (memB_const 1).sub (((memB_of_norm_le hF hu).comp_sub z₀).mul hG), by simp [h0],
+    fun w hw ↦ ?_, fun d hd hd1 hdw z ↦ ?_⟩
+  · have hne0 : F (w - z₀) ≠ 0 :=
+      norm_pos_iff.1 (lt_of_lt_of_le (by positivity) (hFw w hw))
+    simp only [hGv w hw, mul_inv_cancel₀ hne0, sub_self]
+  have hdD : d ≤ D := le_min hd1 ((le_infDist hne).2 fun w hw ↦ by
+    rw [dist_eq_norm]; exact hdw w hw)
+  have hG' : ‖G z‖ ≤ M * Kv * Real.exp (σ * |z.im|) := by
+    have := hGb z
+    rwa [neg_mul, Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _)] at this
+  have hF' : ‖F (z - z₀)‖ ≤ K * (Real.exp (Real.pi * |z.im|) * Real.exp (Real.pi * y)) := by
+    refine (hu _).trans ?_
+    rw [← Real.exp_add, ← mul_add]
+    gcongr
+    rw [sub_im]
+    exact abs_sub _ _
+  set E := Real.exp ((Real.pi + σ) * |z.im|) with hE
+  set E' := Real.exp ((Real.pi + α) * y) / D with hE'
+  have hE1 : 1 ≤ E := Real.one_le_exp (by positivity)
+  have hE'1 : 1 ≤ E' := by
+    rw [hE', one_le_div hD]
+    exact (min_le_left _ _).trans (Real.one_le_exp (by positivity))
+  have hfz : ‖1 - F (z - z₀) * G z‖ ≤ (1 + K * M / (c * c₁)) * (E * E') := by
+    have hprod : ‖F (z - z₀) * G z‖ ≤ K * M / (c * c₁) * (E * E') := by
+      rw [norm_mul]
+      refine (mul_le_mul hF' hG' (norm_nonneg _) (by positivity)).trans_eq ?_
+      rw [hKv, hE, hE', add_mul, add_mul, Real.exp_add, Real.exp_add]
+      ring
+    refine (norm_sub_le _ _).trans ?_
+    rw [norm_one, add_mul 1, one_mul]
+    exact add_le_add (one_le_mul_of_one_le_of_one_le hE1 hE'1) hprod
+  have hEz : E * Real.exp (-(Real.pi + σ + α) * |z.im|) ≤ 1 := by
+    rw [hE, ← Real.exp_add]
+    exact Real.exp_le_one_iff.2 (by nlinarith [abs_nonneg z.im])
+  have hE'd : E' ≤ Real.exp ((Real.pi + σ + α) * y) / d := by
+    rw [hE']
+    gcongr
+    linarith
+  calc ‖1 - F (z - z₀) * G z‖ * Real.exp (-(Real.pi + σ + α) * |z.im|)
+      ≤ (1 + K * M / (c * c₁)) * (E * E') * Real.exp (-(Real.pi + σ + α) * |z.im|) := by
+        gcongr
+    _ = (1 + K * M / (c * c₁)) * E' * (E * Real.exp (-(Real.pi + σ + α) * |z.im|)) := by ring
+    _ ≤ (1 + K * M / (c * c₁)) * E' := mul_le_of_le_one_right (by positivity) hEz
+    _ ≤ (1 + K * M / (c * c₁)) * (Real.exp ((Real.pi + σ + α) * y) / d) := by gcongr
+    _ = _ := by ring
 
 /-- Lemma 3 with decay in `Im z₀`: the exponent `-C₂ |Im z₀|` is possible for every `C₂`, but the
 constant `C₁` of the bound in `z` is then greater than `C₂`. -/
@@ -79,7 +192,18 @@ theorem lemma3_printed_false :
     ∃ Λ : Set ℂ, IsInterpolation Λ ∧ ¬ ∃ B C : ℝ, 0 < B ∧ 0 < C ∧ ∀ z₀ : ℂ, z₀ ∉ Λ →
       ∃ f : ℂ → ℂ, MemB f ∧ f z₀ = 1 ∧ (∀ w ∈ Λ, f w = 0) ∧
         ∀ z : ℂ, ‖f z‖ * Real.exp (-C * |z.im|) ≤ B * Real.exp (-C * |z₀.im|) / infDist z₀ Λ := by
-  sorry
+  refine ⟨{0}, fun v _ ↦ ⟨fun _ ↦ v 0, memB_const _, by simp⟩, ?_⟩
+  rintro ⟨B, C, hB, _, H⟩
+  obtain ⟨n, hn⟩ := exists_nat_gt B
+  have hn0 : (0 : ℝ) < n := hB.trans hn
+  obtain ⟨f, _, h1, _, hb⟩ := H n (by
+    rw [mem_singleton_iff, Nat.cast_eq_zero]
+    exact_mod_cast hn0.ne')
+  have := hb n
+  rw [h1, infDist_singleton, dist_zero_right, Complex.norm_natCast] at this
+  simp only [norm_one, natCast_im, abs_zero, mul_zero, Real.exp_zero, mul_one] at this
+  rw [le_div_iff₀ hn0] at this
+  linarith
 
 /-- **Lemma 4** (p. 6) as printed, for all small `δ`; here `ε` may depend on `Λ` and `δ`. -/
 theorem IsInterpolation.exists_lemma4 (h : IsInterpolation Λ) :
@@ -98,10 +222,74 @@ theorem IsInterpolation.exists_lemma4 (h : IsInterpolation Λ) :
   exact ⟨F, memB_of_norm_le hF hu, h0, c * δ, by positivity, ha, fun w hw h ↦
     le_trans (by gcongr; nlinarith) (hb w hw h)⟩
 
+/-- The peak functions of the union at the points of the first of two disjoint interpolation
+sequences whose union is weakly separated. -/
+private lemma exists_peak_of_union {Γ Δ : Set ℂ} (hΓ : IsInterpolation Γ)
+    (hΔ : IsInterpolation Δ) (hd : Disjoint Γ Δ) (hs : IsWeaklySeparated (Γ ∪ Δ)) :
+    ∃ A B C : ℝ, 0 < A ∧ 0 < B ∧ 0 < C ∧ ∀ w ∈ Γ, ∃ f : ℂ → ℂ, MemB f ∧ f w = 1 ∧
+      (∀ w' ∈ Γ ∪ Δ, w' ≠ w → f w' = 0) ∧
+      ∀ z : ℂ, ‖f z‖ * Real.exp (-C * |z.im|) ≤ A * Real.exp (B * |w.im|) := by
+  obtain ⟨α, c₀, hα, hc₀, hsep⟩ := isWeaklySeparated_iff.1 hs
+  obtain ⟨A, B, C, hA, hB, hC, H⟩ := hΓ.isFreeInterpolation.hasPeakFunctions
+  obtain ⟨B₁, C₁, hB₁, hC₁, H₁⟩ := lemma3 hΔ
+  have : 0 < min 1 c₀ := lt_min one_pos hc₀
+  refine ⟨A * B₁ / min 1 c₀, B + C₁ + α, C + C₁, by positivity, by positivity, by positivity,
+    fun w hw ↦ ?_⟩
+  obtain ⟨f, hf, hfw, hf0, hfb⟩ := H w hw
+  obtain ⟨g, hg, hgw, hg0, hgb⟩ := H₁ w (disjoint_left.1 hd hw)
+  set d := min 1 c₀ * Real.exp (-α * |w.im|) with hddef
+  have hd0 : 0 < d := by positivity
+  have hd1 : d ≤ 1 := (mul_le_of_le_one_right this.le
+    (Real.exp_le_one_iff.2 (by nlinarith [abs_nonneg w.im]))).trans (min_le_left _ _)
+  have hdw : ∀ w' ∈ Δ, d ≤ ‖w - w'‖ := fun w' hw' ↦ by
+    refine le_trans ?_ (hsep w (Or.inl hw) w' (Or.inr hw') ?_)
+    · rw [hddef]; gcongr; exact min_le_right _ _
+    · rintro rfl
+      exact disjoint_left.1 hd hw hw'
+  refine ⟨fun z ↦ f z * g z, hf.mul hg, by simp [hfw, hgw], fun w' hw' hne ↦ ?_, fun z ↦ ?_⟩
+  · rcases hw' with h | h
+    · simp [hf0 w' h hne]
+    · simp [hg0 w' h]
+  have h1 := hfb z
+  have h2 := hgb d hd0 hd1 hdw z
+  calc ‖f z * g z‖ * Real.exp (-(C + C₁) * |z.im|)
+      = (‖f z‖ * Real.exp (-C * |z.im|)) * (‖g z‖ * Real.exp (-C₁ * |z.im|)) := by
+        rw [norm_mul, neg_add, add_mul, Real.exp_add]; ring
+    _ ≤ (A * Real.exp (B * |w.im|)) * (B₁ * Real.exp (C₁ * |w.im|) / d) :=
+        mul_le_mul h1 h2 (by positivity) (by positivity)
+    _ = _ := by
+        rw [hddef, add_mul, add_mul, Real.exp_add, Real.exp_add, neg_mul,
+          Real.exp_neg (α * |w.im|)]
+        field_simp
+
 /-- **Theorem 2** (p. 6): a weakly separated union of two interpolation sequences for `𝓑` is an
 interpolation sequence for `𝓑`. -/
 theorem theorem2 {Λ₁ Λ₂ : Set ℂ} (h₁ : IsInterpolation Λ₁) (h₂ : IsInterpolation Λ₂)
     (h : IsWeaklySeparated (Λ₁ ∪ Λ₂)) : IsInterpolation (Λ₁ ∪ Λ₂) := by
-  sorry
+  have h₂' : IsInterpolation (Λ₂ \ Λ₁) := h₂.mono sdiff_subset
+  rw [← union_sdiff_self] at h ⊢
+  have hd : Disjoint Λ₁ (Λ₂ \ Λ₁) := disjoint_sdiff_self_right
+  obtain ⟨A, B, C, hA, hB, hC, H⟩ := exists_peak_of_union h₁ h₂' hd h
+  obtain ⟨A', B', C', _, _, _, H'⟩ :=
+    exists_peak_of_union h₂' h₁ hd.symm (by rwa [union_comm])
+  have hpk : HasPeakFunctions (Λ₁ ∪ Λ₂ \ Λ₁) := by
+    refine ⟨max A A', max B B', max C C', lt_max_of_lt_left hA,
+      lt_max_of_lt_left hB, lt_max_of_lt_left hC, fun w hw ↦ ?_⟩
+    have key : ∀ a b c : ℝ, a ≤ max A A' → b ≤ max B B' → c ≤ max C C' → 0 ≤ a →
+        (∃ f : ℂ → ℂ, MemB f ∧ f w = 1 ∧ (∀ w' ∈ Λ₁ ∪ Λ₂ \ Λ₁, w' ≠ w → f w' = 0) ∧
+          ∀ z : ℂ, ‖f z‖ * Real.exp (-c * |z.im|) ≤ a * Real.exp (b * |w.im|)) →
+        ∃ f : ℂ → ℂ, MemB f ∧ f w = 1 ∧ (∀ w' ∈ Λ₁ ∪ Λ₂ \ Λ₁, w' ≠ w → f w' = 0) ∧
+          ∀ z : ℂ, ‖f z‖ * Real.exp (-max C C' * |z.im|) ≤
+            max A A' * Real.exp (max B B' * |w.im|) := by
+      rintro a b c ha hb hc ha0 ⟨f, hf, h1, h0, hbd⟩
+      refine ⟨f, hf, h1, h0, fun z ↦ le_trans ?_ ((hbd z).trans ?_)⟩
+      · gcongr
+      · exact mul_le_mul ha (by gcongr) (Real.exp_pos _).le (ha0.trans ha)
+    rcases hw with hw | hw
+    · exact key A B C (le_max_left _ _) (le_max_left _ _) (le_max_left _ _) hA.le (H w hw)
+    · obtain ⟨f, hf, h1, h0, hbd⟩ := H' w hw
+      exact key A' B' C' (le_max_right _ _) (le_max_right _ _) (le_max_right _ _) (by positivity)
+        ⟨f, hf, h1, fun w' hw' ↦ h0 w' (by rwa [union_comm]), hbd⟩
+  exact ((theoremA (Λ₁ ∪ Λ₂ \ Λ₁)).out 3 1).1 hpk
 
 end BernsteinAlgebra
