@@ -65,6 +65,22 @@ def IsBernsteinInterpolating (σ : ℝ) (Λ : Set ℂ) : Prop :=
   ∀ v : ℂ → ℂ, (∃ M : ℝ, ∀ w ∈ Λ, ‖v w‖ * Real.exp (-σ * |w.im|) ≤ M) →
     ∃ f : ℂ → ℂ, MemBernsteinSpace σ f ∧ ∀ w ∈ Λ, f w = v w
 
+/-- The *two-sided Carleson condition* (p. 2): `∑_{λ ∈ D ∩ Λ} |Im λ| ≤ C r(D)` for the discs `D`
+centred on the real axis. -/
+def IsTwoSidedCarleson (Λ : Set ℂ) : Prop :=
+  ∃ C : ℝ≥0, ∀ x r : ℝ, 0 < r →
+    ∑' w : ↥(Λ ∩ ball (x : ℂ) r), ENNReal.ofReal |(w : ℂ).im| ≤ C * ENNReal.ofReal r
+
+/-- `n_A^+(r)`: the maximal number of points of `Λ` in a rectangle `{t < x < t + r, |y| < A}`
+(p. 3). -/
+def maxCount (Λ : Set ℂ) (A r : ℝ) : ℝ≥0∞ :=
+  ⨆ t : ℝ, ((Λ ∩ {z : ℂ | t < z.re ∧ z.re < t + r ∧ |z.im| < A}).encard : ℝ≥0∞)
+
+/-- The upper density `D⁺(Λ) = lim_{A → ∞} lim_{r → ∞} n_A^+(r) / r` (p. 3).  The function is
+monotone in `A`, so the outer limit is a supremum; the inner one is an upper limit. -/
+def upperDensity (Λ : Set ℂ) : ℝ≥0∞ :=
+  ⨆ A : ℝ, Filter.limsup (fun r : ℝ ↦ maxCount Λ A r / ENNReal.ofReal r) Filter.atTop
+
 /-! ## The analytic conditions of Theorem A (p. 3) -/
 
 /-- Condition (c) of Theorem A: there are peak functions `f_λ ∈ 𝓑` with `f_λ(λ') = δ_{λλ'}` and
