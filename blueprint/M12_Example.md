@@ -60,3 +60,8 @@ So the sum is `≥ (1/(4 log 2)) r log r`.
 **`not_isTwoSidedCarleson`.** Otherwise the sum is `≤ C r`. With the lower bound, `c log r ≤ C` for all `r ≥ r₀`: false.
 
 **`not_isBernsteinInterpolating`.** An interpolating sequence for `B_σ` satisfies the two-sided Carleson condition (`isBernsteinInterpolating_iff`, `isTwoSidedCarleson_iff`, `OCS.theorem1_necessity_separated_carleson`).
+
+## Implementation notes
+The written proofs are followed, with other explicit constants. Condition (i): at most `10 · 2^k` points, and `C = 10 log 4 + 1`
+(instead of `11 · 2^k` and `17`). Condition (ii): the sum runs over all rows `k ≥ 0` (not only `k ≥ 1`), each bounded by
+`S · 2^{-k}`, so the total is `2 S`.

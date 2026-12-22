@@ -47,3 +47,6 @@ gives `|f(z)| ≤ M e^{τ|Im z|}`.
 * Density: `{|Im z| < A}` contains finitely many points of `Λ`, say `N_A`; `nPlus Λ A r ≤ N_A` and `N_A/r → 0`. So the `limsup` is `0` for each `A`, and so is the supremum.
 * If `Λ` were interpolating for `B_σ`, then `OCS.IsSeparated Λ` by `OCS.theorem1_necessity_separated_carleson`: `sigmaDist(2^k i, 2^k i + 1) = 1/(1 + |2^{k+1} i - 1|) → 0`. Contradiction.
 In [OS99] the distance is `|z - ζ|/(1 + |z - conj ζ|)` (`OCS.sigmaDist`).
+
+## Implementation notes
+The written proofs are followed.
