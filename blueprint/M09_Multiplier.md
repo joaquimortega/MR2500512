@@ -90,3 +90,8 @@ strip `|Im z| ≤ 1`). `m` is a weight with `a = N/(2π)`, `b = N/π`. `h` is en
 * *`F ∈ 𝓑`.* For `z ∉ Λ`, `log|G| ≤ φ` (`log_norm_canonicalProd_le_suffPhi`), so `|F| ≤ K e^{U_m + φ} = K e^{N|Im z|}`; on `Λ`, `F = 0`.
 * *Zeros.* `h(w) ≠ 0` for `Im w > 0`, `G` has simple zeros exactly at `Λ` (`canonicalProd_eq_zero_iff`, `deriv_canonicalProd_ne_zero`), `F'(w) = h(w) G'(w)`.
 * *Lower bound of `F`.* For `Im z ≥ 1/2`, `z ∉ Λ`: `log|F| = log|h| + log|G| ≥ U_m - π/a + φ + log|B| = N Im z - π/a + log|B|`. For `z ∈ Λ`, `B(z) = 0`.
+
+## Implementation notes
+* The convergence factors of `G` are real (`upperConv`), so no harmonic correction of the paper's "any entire function `G`" is needed.
+* `OCS.lemma3` is existential, so `h = OCS.multF m 0` is used directly.
+* The bounds for `h` (private lemmas `norm_multF_le_exp`, `le_log_norm_multF`) and the proof of `suffPhi_add_multU` are taken from `scratch/rv2_x.lean`.
