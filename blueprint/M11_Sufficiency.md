@@ -21,7 +21,9 @@ theorem isInterpolation_of_abs_im_le_one (h : IsDiscreteSeq Λ) (hs : ∀ w ∈ 
     (hi : ConditionI Λ) : IsInterpolation Λ
 
 /-- **Theorem B** (p. 4).  A discrete sequence `Λ` is an interpolation sequence for `𝓑` if and only
-if it satisfies conditions (i) and (ii).  The assumption `Λ ∩ ℝ = ∅` of the paper is not needed. -/
+if it satisfies conditions (i) and (ii).  The assumption `Λ ∩ ℝ = ∅` of the paper is not needed.  Discreteness
+cannot be omitted: for `Λ = {1/n}` both conditions hold with the conventions of Lean for integrals
+that diverge. -/
 theorem theoremB (h : IsDiscreteSeq Λ) :
     IsInterpolation Λ ↔ ConditionI Λ ∧ ConditionII Λ
 ```

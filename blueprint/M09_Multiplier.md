@@ -29,14 +29,14 @@ def upperWeight (N : ℝ) (Λ : Set ℂ) (t : ℝ) : ℝ :=
   N / Real.pi - ∑' w : Λ, OCS.poissonKer (w : ℂ).im (w : ℂ).re t
 
 /-- `ΔΨ ≃ dx` on the real line if `N` is large. -/
-theorem ConditionII.exists_isMultWeight (hd : Λ.Countable) (hup : ∀ w ∈ Λ, 1 < w.im)
+theorem ConditionII.exists_isMultWeight (hup : ∀ w ∈ Λ, 1 < w.im)
     (hii : ConditionII Λ) :
     ∃ N : ℝ, 0 < N ∧ OCS.IsMultWeight (upperWeight N Λ) (N / (2 * Real.pi)) (N / Real.pi)
 
 /-- `Ψ = N |Im z| - φ` is the potential of its density: `φ(z) + U_m(z) = N |Im z|`, where
 `φ(z) = ∑_λ (log |z - λ^*| - log |λ| + c_λ Re z)`, `λ^* = conj λ` if `Im z > 0` and `λ^* = λ`
 otherwise. -/
-theorem suffPhi_add_multU (hd : Λ.Countable) (hup : ∀ w ∈ Λ, 1 < w.im) (hii : ConditionII Λ)
+theorem suffPhi_add_multU (hup : ∀ w ∈ Λ, 1 < w.im) (hii : ConditionII Λ)
     (N : ℝ) (z : ℂ) :
     OCS.suffPhi Λ upperConv z + OCS.multU (upperWeight N Λ) 0 z = N * |z.im|
 
@@ -49,7 +49,7 @@ theorem log_norm_canonicalProd_eq (hup : ∀ w ∈ Λ, 1 < w.im) (hii : Conditio
 /-- **The function `F = h G`** (p. 9): `|F(z)| ≤ K e^{N |Im z|}` on `ℂ`, `F` has simple zeros at the
 points of `Λ`, no other zero in `{Im z > 0}`, and `|F(z)| ≥ c e^{N |Im z|} |B(z)|` for
 `Im z ≥ 1/2`. -/
-theorem exists_upper_generating (hd : Λ.Countable) (hup : ∀ w ∈ Λ, 1 < w.im)
+theorem exists_upper_generating (hup : ∀ w ∈ Λ, 1 < w.im)
     (hii : ConditionII Λ) :
     ∃ (F : ℂ → ℂ) (N c K : ℝ), 0 < N ∧ 0 < c ∧ 0 < K ∧ Differentiable ℂ F ∧
       (∀ z : ℂ, ‖F z‖ ≤ K * Real.exp (N * |z.im|)) ∧
@@ -72,17 +72,21 @@ For `w ∈ Λ`: `P_{Im w}(t - Re w) = OCS.poissonKer (Im w) (Re w) t = Im w/(π 
 
 **`exists_isMultWeight`.** Let `K` be the bound of the Poisson sums, `N = 2πK`. Then `N/(2π) = N/π - K ≤ m ≤ N/π`. Measurability: countable sum of continuous functions.
 
-**`suffPhi_add_multU`** ([MOO06, Lemma 10] and the definition of `Ψ`). `U_m(z) = ∫ k_z(t) m(t) dt` with a kernel `k_z` integrable (`integrable_multUIntegrand` for `m = 1`). As `∑_w P_w(t)` is bounded, `∑_w ∫ |k_z| P_w < ∞` and
+`Λ` is countable by `(isGenusOneData …).countable`.
+
+**`suffPhi_add_multU`** (a complete proof is in `scratch/rv2_x.lean`, `rv_identity`) ([MOO06, Lemma 10] and the definition of `Ψ`). `U_m(z) = ∫ k_z(t) m(t) dt` with a kernel `k_z` integrable (`integrable_multUIntegrand` for `m = 1`). As `∑_w P_w(t)` is bounded, `∑_w ∫ |k_z| P_w < ∞` and
 `U_m = (N/π) U_1 - ∑_w U_{P_w}` (`integral_tsum`; copy the proof of `OCS.hasSum_multU_poissonKer`, which uses the Carleson condition only for the bound of the Poisson sums). `U_1(z) = π|Im z|` and
 `U_{P_w}(z) = log|Re z - Re w + i(|Im z| + Im w)| - log|w| + Re z · c_w` (`multU_poissonKer`), the term of `suffPhi` at `w`.
 
 **`log_norm_canonicalProd_eq`.** `log|G(z)| = ∑ (log|1 - z/w| + Re(z c_w))` (`hasSum_log_norm_canonicalProd`). By `phiTerm_eq` the term of `φ` is this plus the defect `log|Re z - Re w + i(Im z + Im w)| - log|z - w| = -log ρ(z, w)` (`phiDefect_sameSide`,
 as `Im z Im w > 0`). Sum with `hasSum_log_pseudoHyp`: `φ = log|G| - log|B|`.
 
-**`exists_upper_generating`.** Lemma 3 of [OS99] (`OCS.lemma3`) for `m = upperWeight N Λ`, `a = N/(2π)`, `b = N/π`, `C = 0`: an entire `h` with real zeros `Γ` and, for `Im z ≠ 0`, `h = e^L`, `|L - U_m - iV| ≤ π/(a|Im z|)`, so
-`|log|h(z)| - U_m(z)| ≤ π/(a|Im z|)`. `F = hG`.
-* *Upper bound.* `|h| ≤ K e^{U_m}` on `ℂ`: for `|Im z| ≥ 1` by the previous estimate; for `|Im z| ≤ 1` by `|h| ≤ c₂ dist(z, Γ) e^{U_m}` and `dist(z, Γ) ≤ 1 + 1/a` (consecutive partition points are at distance `≤ 1/a` and each interval contains a zero:
-  `multPt_succ_sub_bounds`, `multBary_mem`; if this is awkward use `OCS.exists_norm_perturbedF_le` with `δ = 0`, whose function is the same `h`). For `z ∉ Λ`, `log|G| ≤ φ` (`log_norm_canonicalProd_le_suffPhi`), so
-  `|F| ≤ K e^{U_m + φ} = K e^{N|Im z|}`; on `Λ`, `F = 0`.
+**`exists_upper_generating`.** Take `h = OCS.multF m 0`, `m = upperWeight N Λ`: this is the function of the proof of Lemma 3 of [OS99] (`OCS.lemma3` itself is existential and does not say that the zeros are relatively dense, which is needed in the
+strip `|Im z| ≤ 1`). `m` is a weight with `a = N/(2π)`, `b = N/π`. `h` is entire with zero set `Γ = multGammaC m ⊂ ℝ` (`differentiable_multF`, `multF_eq_zero_iff`). `F = hG`. Proofs of the first two items below that compile are in
+`scratch/rv2_x.lean` (`rv_upper`, `rv_lower`): copy them.
+* *Upper bound of `h`.* `|h| ≤ K e^{U_m}` on `ℂ`: for `|Im z| ≥ 1`, `log_norm_multF_sub_multU_eq_multG` and `norm_multG_le` give `|log|h| - U_m| ≤ π/(2a|Im z|)`. For `|Im z| ≤ 1` use `multF_estimate_two`, `|h| ≤ c₂ dist(z, Γ) e^{U_m}`, and
+  `dist(z, Γ) ≤ 3/a + 1` (`exists_infDist_multGammaC_eq`, `multBary_mem`, `norm_ofReal_sub_le_of_near`).
+* *Lower bound of `h`.* For `Im z ≥ 1/2`: `log|h| ≥ U_m - π/a`.
+* *`F ∈ 𝓑`.* For `z ∉ Λ`, `log|G| ≤ φ` (`log_norm_canonicalProd_le_suffPhi`), so `|F| ≤ K e^{U_m + φ} = K e^{N|Im z|}`; on `Λ`, `F = 0`.
 * *Zeros.* `h(w) ≠ 0` for `Im w > 0`, `G` has simple zeros exactly at `Λ` (`canonicalProd_eq_zero_iff`, `deriv_canonicalProd_ne_zero`), `F'(w) = h(w) G'(w)`.
-* *Lower bound.* For `Im z ≥ 1/2`, `z ∉ Λ`: `log|F| = log|h| + log|G| ≥ U_m - 2π/a + φ + log|B| = N Im z - 2π/a + log|B|`. For `z ∈ Λ`, `B(z) = 0`.
+* *Lower bound of `F`.* For `Im z ≥ 1/2`, `z ∉ Λ`: `log|F| = log|h| + log|G| ≥ U_m - π/a + φ + log|B| = N Im z - π/a + log|B|`. For `z ∈ Λ`, `B(z) = 0`.

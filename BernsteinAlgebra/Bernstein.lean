@@ -17,7 +17,9 @@ See `blueprint/M08_Bernstein.md`.  The definitions of this paper agree with thos
 formalization of J. Ortega-Cerdà, K. Seip, *Multipliers for entire functions and an interpolation
 problem of Beurling* [OS99] (folder `OrtegaCerdaSeip`).  The quotation of its Theorem 1 on p. 3 uses
 a distance with which the statement is false (`quoted_theorem_printed_false`): the distance of
-[OS99] is `|z - ζ| / (1 + |z - conj ζ|)`.
+[OS99] is `|z - ζ| / (1 + |z - conj ζ|)`.  From that theorem this project uses the sufficiency and
+the necessity of the separation and of the Carleson condition; the necessity of the density
+condition is not used, and is not vendored.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology

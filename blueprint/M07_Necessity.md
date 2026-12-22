@@ -16,7 +16,21 @@ theorem sum_log_le_of_jensen {f : ℂ → ℂ} (hf : Differentiable ℂ f) {a : 
 /-- Necessity of condition (i). -/
 theorem HasPeakFunctions.conditionI (h : HasPeakFunctions Λ) : ConditionI Λ
 
-/-- Jensen's inequality in the upper half-plane for the function `f_λ(z) e^{i C z}`, after the
+/-- Peak functions for `-Λ`: the functions `f_λ(-z)`. -/
+theorem HasPeakFunctions.neg (h : HasPeakFunctions Λ) : HasPeakFunctions (-Λ)
+
+/-- **Jensen's inequality in the upper half-plane** for the function `f_λ(z) e^{i C z}` (p. 8):
+`∑_{λ' ≠ λ, Im λ' > 0} log |(λ - λ') / (λ - conj λ')|⁻¹ ≤ K (Im λ + 1)` for `λ ∈ Λ ∩ ℍ`. -/
+theorem HasPeakFunctions.exists_sum_neg_log_pseudoHyp_le (h : HasPeakFunctions Λ) :
+    ∃ K : ℝ, 0 < K ∧ ∀ a ∈ Λ, 0 < a.im → ∀ s : Finset ℂ,
+      (∀ w ∈ s, w ∈ Λ ∧ w ≠ a ∧ 0 < w.im) →
+      ∑ w ∈ s, -Real.log (OCS.pseudoHyp a w) ≤ K * (a.im + 1)
+
+/-- `Λ ∩ ℍ` is a Blaschke sequence (p. 8). -/
+theorem HasPeakFunctions.isBlaschkeSeq_upper (h : HasPeakFunctions Λ) :
+    OCS.IsBlaschkeSeq (Λ ∩ {z : ℂ | 0 < z.im})
+
+/-- Jensen's inequality in the upper half-plane, after the
 estimate `1 - t ≤ log (1 / t)`: for `λ ∈ Λ`, `Im λ > 1`,
 `∑_{λ' ≠ λ, Im λ' > 1} Im λ' / |λ - conj λ'|² ≤ K`, with `K` independent of `λ`. -/
 theorem HasPeakFunctions.exists_sum_im_div_le (h : HasPeakFunctions Λ) :
@@ -40,8 +54,16 @@ theorem HasPeakFunctions.conditionII (h : HasPeakFunctions Λ) : ConditionII Λ
 **`conditionI`.** Let `A, B, C, f_λ` be as in (c), `r = |Im λ| + 1`. On `closedBall λ r`, `|Im z| ≤ 2|Im λ| + 1`, so `log|f_λ| ≤ log A + B|Im λ| + C(2|Im λ| + 1)`. `Λ` is discrete by `lemma1_i`. By `integratedCountingFun_eq_sum` and Jensen's
 inequality `N(λ, r) ≤ log A + B|Im λ| + 2C|Im λ| + C + log r ≤ (|log A| + B + 2C + 1) r`.
 
-**`exists_sum_im_div_le`.** Let `Im λ > 1` and `g(z) = f_λ(z) e^{iCz}`. For `Im z > 0`: `|g(z)| ≤ A e^{B Im λ} =: M`. `|g(λ)| = e^{-C Im λ}` and `g = 0` on `s`. Divide by the finite Blaschke product (`OCS.norm_le_mul_norm_finBlaschke`,
+**`neg`.** `f_λ(-z)` is a peak function of `-Λ` at `-λ`, with the same constants (or Theorem A and `IsInterpolation.neg`).
+
+**`exists_sum_neg_log_pseudoHyp_le`.** Let `Im λ > 0` and `g(z) = f_λ(z) e^{iCz}`. For `Im z > 0`: `|g(z)| ≤ A e^{B Im λ} =: M`. `|g(λ)| = e^{-C Im λ}` and `g = 0` on `s`. Divide by the finite Blaschke product (`OCS.norm_le_mul_norm_finBlaschke`,
 `norm_finBlaschke`): `e^{-C Im λ} ≤ M ∏_{w ∈ s} ρ(λ, w)`, `ρ = OCS.pseudoHyp`. This is the inequality that the paper takes from Jensen's formula in the half-plane. So `∑ log(1/ρ(λ, w)) ≤ log A + (B + C) Im λ`.
+The paper writes this as an equality with the measure `Δ log|g|`; in general only `≤` holds (`f = 1`, `λ = 2i`: `log|g(λ)| = -2C`, and the boundary values of `log|g|` are `0`).
+
+**`isBlaschkeSeq_upper`.** If the set is empty it is trivial. Otherwise fix `a` in it. By the previous lemma and `1 - t ≤ log(1/t)`, `t = ρ²`, the sums `∑_{w ∈ s} 4 Im a Im w/|a - conj w|²` are bounded. If `|w| ≥ |a|`,
+`|a - conj w| ≤ 2|w|`, so `Im w/|w|² ≤ 4 Im w/|a - conj w|²`; only finitely many `w` have `|w| < |a|` (`lemma1_i`, `isDiscreteSeq`).
+
+**`exists_sum_im_div_le`.** Let `Im λ > 1`.
 With `t = ρ²`, `1 - t ≤ log(1/t)` and `1 - ρ² = 4 Im λ Im w/|λ - conj w|²` (`one_sub_pseudoHyp_sq`): `4 Im λ ∑ Im w/|λ - conj w|² ≤ 2 (log A + (B + C) Im λ)`. Divide by `4 Im λ > 4`: the sum is `≤ (|log A| + B + C)/2`.
 *The paper takes the supremum over all `λ ∈ Λ ∩ ℍ`; this is not justified, because `(Im λ + 1)/Im λ` is not bounded when `Im λ → 0`. Only `Im λ > 1` is needed.*
 

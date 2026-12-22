@@ -54,7 +54,7 @@ def upperWeight (N : ℝ) (Λ : Set ℂ) (t : ℝ) : ℝ :=
   N / Real.pi - ∑' w : Λ, OCS.poissonKer (w : ℂ).im (w : ℂ).re t
 
 /-- `ΔΨ ≃ dx` on the real line if `N` is large. -/
-theorem ConditionII.exists_isMultWeight (hd : Λ.Countable) (hup : ∀ w ∈ Λ, 1 < w.im)
+theorem ConditionII.exists_isMultWeight (hup : ∀ w ∈ Λ, 1 < w.im)
     (hii : ConditionII Λ) :
     ∃ N : ℝ, 0 < N ∧ OCS.IsMultWeight (upperWeight N Λ) (N / (2 * Real.pi)) (N / Real.pi) := by
   sorry
@@ -62,7 +62,7 @@ theorem ConditionII.exists_isMultWeight (hd : Λ.Countable) (hup : ∀ w ∈ Λ,
 /-- `Ψ = N |Im z| - φ` is the potential of its density: `φ(z) + U_m(z) = N |Im z|`, where
 `φ(z) = ∑_λ (log |z - λ^*| - log |λ| + c_λ Re z)`, `λ^* = conj λ` if `Im z > 0` and `λ^* = λ`
 otherwise. -/
-theorem suffPhi_add_multU (hd : Λ.Countable) (hup : ∀ w ∈ Λ, 1 < w.im) (hii : ConditionII Λ)
+theorem suffPhi_add_multU (hup : ∀ w ∈ Λ, 1 < w.im) (hii : ConditionII Λ)
     (N : ℝ) (z : ℂ) :
     OCS.suffPhi Λ upperConv z + OCS.multU (upperWeight N Λ) 0 z = N * |z.im| := by
   sorry
@@ -77,7 +77,7 @@ theorem log_norm_canonicalProd_eq (hup : ∀ w ∈ Λ, 1 < w.im) (hii : Conditio
 /-- **The function `F = h G`** (p. 9): `|F(z)| ≤ K e^{N |Im z|}` on `ℂ`, `F` has simple zeros at the
 points of `Λ`, no other zero in `{Im z > 0}`, and `|F(z)| ≥ c e^{N |Im z|} |B(z)|` for
 `Im z ≥ 1/2`. -/
-theorem exists_upper_generating (hd : Λ.Countable) (hup : ∀ w ∈ Λ, 1 < w.im)
+theorem exists_upper_generating (hup : ∀ w ∈ Λ, 1 < w.im)
     (hii : ConditionII Λ) :
     ∃ (F : ℂ → ℂ) (N c K : ℝ), 0 < N ∧ 0 < c ∧ 0 < K ∧ Differentiable ℂ F ∧
       (∀ z : ℂ, ‖F z‖ ≤ K * Real.exp (N * |z.im|)) ∧

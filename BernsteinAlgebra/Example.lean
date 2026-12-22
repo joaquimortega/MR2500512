@@ -49,4 +49,10 @@ theorem not_isBernsteinInterpolating_dyadicExample {σ : ℝ} (hσ : 0 < σ) :
     ¬ IsBernsteinInterpolating σ dyadicExample := by
   sorry
 
+/-- There are interpolation sequences for `𝓑` that are not interpolating for any `B_σ` (p. 4). -/
+theorem exists_isInterpolation_not_isBernsteinInterpolating :
+    ∃ Λ : Set ℂ, IsInterpolation Λ ∧ ∀ σ : ℝ, 0 < σ → ¬ IsBernsteinInterpolating σ Λ :=
+  ⟨dyadicExample, isInterpolation_dyadicExample,
+    fun _ hσ ↦ not_isBernsteinInterpolating_dyadicExample hσ⟩
+
 end BernsteinAlgebra

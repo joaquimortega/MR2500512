@@ -38,7 +38,24 @@ theorem sum_log_le_of_jensen {f : ℂ → ℂ} (hf : Differentiable ℂ f) {a : 
 theorem HasPeakFunctions.conditionI (h : HasPeakFunctions Λ) : ConditionI Λ := by
   sorry
 
-/-- Jensen's inequality in the upper half-plane for the function `f_λ(z) e^{i C z}`, after the
+/-- Peak functions for `-Λ`: the functions `f_λ(-z)`. -/
+theorem HasPeakFunctions.neg (h : HasPeakFunctions Λ) : HasPeakFunctions (-Λ) := by
+  sorry
+
+/-- **Jensen's inequality in the upper half-plane** for the function `f_λ(z) e^{i C z}` (p. 8):
+`∑_{λ' ≠ λ, Im λ' > 0} log |(λ - λ') / (λ - conj λ')|⁻¹ ≤ K (Im λ + 1)` for `λ ∈ Λ ∩ ℍ`. -/
+theorem HasPeakFunctions.exists_sum_neg_log_pseudoHyp_le (h : HasPeakFunctions Λ) :
+    ∃ K : ℝ, 0 < K ∧ ∀ a ∈ Λ, 0 < a.im → ∀ s : Finset ℂ,
+      (∀ w ∈ s, w ∈ Λ ∧ w ≠ a ∧ 0 < w.im) →
+      ∑ w ∈ s, -Real.log (OCS.pseudoHyp a w) ≤ K * (a.im + 1) := by
+  sorry
+
+/-- `Λ ∩ ℍ` is a Blaschke sequence (p. 8). -/
+theorem HasPeakFunctions.isBlaschkeSeq_upper (h : HasPeakFunctions Λ) :
+    OCS.IsBlaschkeSeq (Λ ∩ {z : ℂ | 0 < z.im}) := by
+  sorry
+
+/-- Jensen's inequality in the upper half-plane, after the
 estimate `1 - t ≤ log (1 / t)`: for `λ ∈ Λ`, `Im λ > 1`,
 `∑_{λ' ≠ λ, Im λ' > 1} Im λ' / |λ - conj λ'|² ≤ K`, with `K` independent of `λ`. -/
 theorem HasPeakFunctions.exists_sum_im_div_le (h : HasPeakFunctions Λ) :
