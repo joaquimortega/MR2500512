@@ -102,3 +102,9 @@ theorem IsInterpolation.neg (h : IsInterpolation Λ) : IsInterpolation (-Λ)
 **`MemB.isAdmissible`.** (1) holds with `C = B`, `M = e^A`. **`image_add`.** Data `v` on `Λ + a` give data `v(· + a)` on `Λ`, with `M e^{C|Im a|}`; translate the solution.
 
 **`IsInterpolation.mono`.** Extend the data on `Λ'` by `0` to `Λ`. **`neg`.** Data `v` on `-Λ` give data `v(-·)` on `Λ`; compose the solution with `z ↦ -z`.
+
+## Implementation notes
+
+* SIMPLIFICATION (deviation from the written proof): `norm_csinc_pow_three_le` uses the same two
+  bounds but no case distinction between `|ζ| ≤ 1` and `|ζ| ≥ 1`: it adds the bounds for
+  `|sin ζ / ζ|³` and `|sin ζ|³`, each at most `e^{3 |Im ζ|}`.
