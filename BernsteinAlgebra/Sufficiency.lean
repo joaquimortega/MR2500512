@@ -9,18 +9,22 @@ public import BernsteinAlgebra.Union
 public import BernsteinAlgebra.Bernstein
 public import BernsteinAlgebra.BlaschkeLower
 public import BernsteinAlgebra.Necessity
+public import OrtegaCerdaSeip.Sufficiency.Theorem1
 
 /-!
-# M11 — Theorem B
+# Theorem B
 
-See `blueprint/M11_Sufficiency.md`.  Section 3.2 of the paper, pp. 8–9: the sequence is split in
+A discrete sequence is an interpolation sequence for `𝓑` if and only if it satisfies conditions
+(i) and (ii): Section 3.2 of Massaneda and Ortega-Cerdà, pp. 8–9.  Necessity is in
+`BernsteinAlgebra.Necessity`.  For sufficiency the sequence is split into
 `Λ₊ = Λ ∩ {Im z > 1}`, `Λ₀ = Λ ∩ {|Im z| ≤ 1}` and `Λ₋ = Λ ∩ {Im z < -1}`.
 
-## Implementation notes
+* `Λ₊`: the function `F = h G` and the lower bound of the Blaschke product give, by the minimum
+  principle, a generating function (condition (d) of Theorem A).
+* `Λ₀`: condition (i) gives uniform separation and finite density, so Theorem 1 of [OS99] applies.
+* `Λ₋` is reflected to the upper half-plane, and the three pieces are joined with Theorem 2.
 
-* NOTEBOOK. The paper takes `Λ₀ = Λ ∩ {|Im z| < 1}` (p. 8) and loses the points with
-  `|Im λ| = 1`; here `|Im z| ≤ 1`.  It compares the upper density with the type `σ`; the condition
-  of [OS99, Theorem 1] is `D⁺(Λ) < σ / π`.  On p. 9, `|F'(λ)| = |g(0)|` should read `|g(λ)|`.
+See `blueprint/M11_Sufficiency.md`.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology
@@ -122,21 +126,11 @@ theorem isInterpolation_of_one_lt_im (h : IsDiscreteSeq Λ) (hup : ∀ w ∈ Λ,
 /-- A sequence in the strip `|Im z| ≤ 1` satisfying condition (i) is uniformly separated. -/
 private lemma exists_separation (h : IsDiscreteSeq Λ) (hs : ∀ w ∈ Λ, |w.im| ≤ 1)
     (hi : ConditionI Λ) : ∃ δ : ℝ, 0 < δ ∧ ∀ a ∈ Λ, ∀ b ∈ Λ, a ≠ b → δ ≤ ‖a - b‖ := by
-  obtain ⟨C, hC, H⟩ := hi
-  refine ⟨Real.exp (-(2 * C)), Real.exp_pos _, fun a ha b hb hab ↦ ?_⟩
-  have hr : 1 ≤ |a.im| + 1 := le_add_of_nonneg_left (abs_nonneg _)
-  have hδ1 : Real.exp (-(2 * C)) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
-  have hab0 : 0 < ‖a - b‖ := norm_pos_iff.2 (sub_ne_zero.2 hab)
-  rcases le_or_gt ‖a - b‖ (|a.im| + 1) with hle | hlt
-  · have h1 := sum_log_le_integratedCountingFun h ha hr (s := {b}) (by
-      simpa using ⟨hb, hab.symm, hle⟩)
-    rw [Finset.sum_singleton] at h1
-    have h2 : Real.log ((|a.im| + 1) / ‖a - b‖) ≤ 2 * C :=
-      (h1.trans (H a ha)).trans (by nlinarith [hs a ha])
-    rw [Real.log_le_iff_le_exp (by positivity), div_le_iff₀ hab0] at h2
-    rw [Real.exp_neg, inv_le_iff_one_le_mul₀' (Real.exp_pos _)]
-    exact hr.trans h2
-  · linarith
+  obtain ⟨α, c, hα, hc, H⟩ := isWeaklySeparated_iff.1 (hi.isWeaklySeparated h)
+  refine ⟨c * Real.exp (-α), by positivity, fun a ha b hb hab ↦
+    le_trans ?_ (H a ha b hb hab.symm)⟩
+  gcongr
+  exact (mul_one (-α)).symm.trans_le (mul_le_mul_of_nonpos_left (hs a ha) (neg_nonpos.2 hα.le))
 
 /-- A sequence in the strip `|Im z| ≤ 1` satisfying condition (i) has at most `T r` points in a
 rectangle of length `r ≥ 1`. -/
@@ -183,8 +177,7 @@ theorem isBernsteinInterpolating_of_abs_im_le_one (h : IsDiscreteSeq Λ)
     ⟨(max ((2 / δ + 1) ^ 2) (2 * T)).toNNReal, fun x r hr ↦ ?_⟩ (upperDensity_eq ▸ hd)
   · have ht := hsep a ha b hb hab
     have hb2 : ‖b - conj b‖ ≤ 2 := by
-      rw [sub_conj, norm_mul, norm_I, mul_one, norm_real, Real.norm_eq_abs, abs_mul,
-        abs_two]
+      rw [← dist_eq_norm, Complex.dist_self_conj]
       linarith [hs b hb]
     have h1 : ‖a - conj b‖ ≤ ‖a - b‖ + 2 :=
       (norm_sub_le_norm_sub_add_norm_sub a b (conj b)).trans (by linarith)

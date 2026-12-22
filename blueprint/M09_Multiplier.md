@@ -1,5 +1,5 @@
 # M09 — The function `F = h G`
-File `BernsteinAlgebra/Multiplier.lean`. Depends on: M06 (only the definitions); vendored `Products/Canonical`, `Products/Blaschke`, `Sufficiency/PoissonIntegrals`, `Sufficiency/Potentials`, `Lemma3/Main`. Paper: p. 9.
+File `BernsteinAlgebra/Multiplier.lean`. Depends on: the definitions (`Defs.lean`); vendored `Products/Canonical`, `Products/Blaschke`, `Sufficiency/PoissonIntegrals`, `Sufficiency/Potentials`, `Lemma3/Main`. Paper: p. 9.
 
 ## Statements
 ```lean
@@ -74,7 +74,7 @@ For `w ∈ Λ`: `P_{Im w}(t - Re w) = OCS.poissonKer (Im w) (Re w) t = Im w/(π 
 
 `Λ` is countable by `(isGenusOneData …).countable`.
 
-**`suffPhi_add_multU`** (a complete proof is in `scratch/rv2_x.lean`, `rv_identity`) ([MOO06, Lemma 10] and the definition of `Ψ`). `U_m(z) = ∫ k_z(t) m(t) dt` with a kernel `k_z` integrable (`integrable_multUIntegrand` for `m = 1`). As `∑_w P_w(t)` is bounded, `∑_w ∫ |k_z| P_w < ∞` and
+**`suffPhi_add_multU`** ([MOO06, Lemma 10] and the definition of `Ψ`). `U_m(z) = ∫ k_z(t) m(t) dt` with a kernel `k_z` integrable (`integrable_multUIntegrand` for `m = 1`). As `∑_w P_w(t)` is bounded, `∑_w ∫ |k_z| P_w < ∞` and
 `U_m = (N/π) U_1 - ∑_w U_{P_w}` (`integral_tsum`; copy the proof of `OCS.hasSum_multU_poissonKer`, which uses the Carleson condition only for the bound of the Poisson sums). `U_1(z) = π|Im z|` and
 `U_{P_w}(z) = log|Re z - Re w + i(|Im z| + Im w)| - log|w| + Re z · c_w` (`multU_poissonKer`), the term of `suffPhi` at `w`.
 
@@ -82,8 +82,7 @@ For `w ∈ Λ`: `P_{Im w}(t - Re w) = OCS.poissonKer (Im w) (Re w) t = Im w/(π 
 as `Im z Im w > 0`). Sum with `hasSum_log_pseudoHyp`: `φ = log|G| - log|B|`.
 
 **`exists_upper_generating`.** Take `h = OCS.multF m 0`, `m = upperWeight N Λ`: this is the function of the proof of Lemma 3 of [OS99] (`OCS.lemma3` itself is existential and does not say that the zeros are relatively dense, which is needed in the
-strip `|Im z| ≤ 1`). `m` is a weight with `a = N/(2π)`, `b = N/π`. `h` is entire with zero set `Γ = multGammaC m ⊂ ℝ` (`differentiable_multF`, `multF_eq_zero_iff`). `F = hG`. Proofs of the first two items below that compile are in
-`scratch/rv2_x.lean` (`rv_upper`, `rv_lower`): copy them.
+strip `|Im z| ≤ 1`). `m` is a weight with `a = N/(2π)`, `b = N/π`. `h` is entire with zero set `Γ = multGammaC m ⊂ ℝ` (`differentiable_multF`, `multF_eq_zero_iff`). `F = hG`.
 * *Upper bound of `h`.* `|h| ≤ K e^{U_m}` on `ℂ`: for `|Im z| ≥ 1`, `log_norm_multF_sub_multU_eq_multG` and `norm_multG_le` give `|log|h| - U_m| ≤ π/(2a|Im z|)`. For `|Im z| ≤ 1` use `multF_estimate_two`, `|h| ≤ c₂ dist(z, Γ) e^{U_m}`, and
   `dist(z, Γ) ≤ 3/a + 1` (`exists_infDist_multGammaC_eq`, `multBary_mem`, `norm_ofReal_sub_le_of_near`).
 * *Lower bound of `h`.* For `Im z ≥ 1/2`: `log|h| ≥ U_m - π/a`.
@@ -94,4 +93,5 @@ strip `|Im z| ≤ 1`). `m` is a weight with `a = N/(2π)`, `b = N/π`. `h` is en
 ## Implementation notes
 * The convergence factors of `G` are real (`upperConv`), so no harmonic correction of the paper's "any entire function `G`" is needed.
 * `OCS.lemma3` is existential, so `h = OCS.multF m 0` is used directly.
-* The bounds for `h` (private lemmas `norm_multF_le_exp`, `le_log_norm_multF`) and the proof of `suffPhi_add_multU` are taken from `scratch/rv2_x.lean`.
+* The bounds for `h` are the private lemmas `norm_multF_le_exp` and `le_log_norm_multF`.
+* `Multiplier.lean` imports only the definitions (`Defs.lean`), not M06.

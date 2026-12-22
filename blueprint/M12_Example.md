@@ -65,3 +65,5 @@ So the sum is `≥ (1/(4 log 2)) r log r`.
 The written proofs are followed, with other explicit constants. Condition (i): at most `10 · 2^k` points, and `C = 10 log 4 + 1`
 (instead of `11 · 2^k` and `17`). Condition (ii): the sum runs over all rows `k ≥ 0` (not only `k ≥ 1`), each bounded by
 `S · 2^{-k}`, so the total is `2 S`.
+The bound for the number of points is the private `card_le_of_norm_sub_le`; the two bounds of `sum_abs_im_dyadicExample` are the private
+`le_tsum_indicator_ball` and `tsum_indicator_ball_le`.

@@ -5,17 +5,19 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import BernsteinAlgebra.Counting
+public import BernsteinAlgebra.Defs
 public import OrtegaCerdaSeip.Sufficiency.Potentials
 public import OrtegaCerdaSeip.Lemma3.Main
 
 /-!
-# M09 — The function `F = h G` for a sequence in `{Im z > 1}`
+# The function `F = h G` for a sequence in `{Im z > 1}`
 
-See `blueprint/M09_Multiplier.md`.  Section 3.2 of the paper, p. 9.  `Λ ⊆ {Im z > 1}` satisfies
-condition (ii).  `G` is a canonical product with zero set `Λ`, `B` the Blaschke product,
+Section 3.2 of Massaneda and Ortega-Cerdà, p. 9.  Let `Λ ⊆ {Im z > 1}` satisfy condition (ii).
+We take the canonical product `G` with zero set `Λ`, the Blaschke product `B`,
 `φ = log |G / B|` in the upper half-plane and `φ = log |G|` in the lower one, `Ψ = N |Im z| - φ`,
-and `h` is the multiplier of `Ψ` given by Lemma 3 of [OS99].
+and the multiplier `h` of `Ψ` of Lemma 3 of [OS99].  Then `F = h G` satisfies
+`|F| ≤ K e^{N |Im z|}`, has simple zeros at the points of `Λ`, and
+`|F| ≥ c e^{N |Im z|} |B|` for `Im z ≥ 1/2` (`exists_upper_generating`).
 
 ## Implementation notes
 
@@ -24,6 +26,8 @@ and `h` is the multiplier of `Ψ` given by Lemma 3 of [OS99].
 * `OCS.lemma3` is existential and does not locate the zeros of the multiplier, so
   `h = OCS.multF m 0` is used directly.  `Λ` need not satisfy the two-sided Carleson condition,
   hence only the lemmas of the vendored files without that hypothesis are used.
+
+See `blueprint/M09_Multiplier.md`.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology
@@ -65,7 +69,8 @@ theorem ConditionII.exists_tsum_poissonKer_le (hup : ∀ w ∈ Λ, 1 < w.im) (hi
   obtain ⟨h1, h2⟩ := OCS.summable_and_tsum_le_of_ofReal hnn (by positivity) h'
   exact ⟨h1, h2.trans (le_add_of_nonneg_right zero_le_one)⟩
 
-/-- `Λ` is a Blaschke sequence. -/
+/-- A sequence in `{Im z > 1}` that satisfies condition (ii) is a Blaschke sequence of the upper
+half-plane. -/
 theorem ConditionII.isBlaschkeSeq (hup : ∀ w ∈ Λ, 1 < w.im) (hii : ConditionII Λ) :
     OCS.IsBlaschkeSeq Λ := by
   refine ⟨fun w hw ↦ (one_pos.trans (hup w hw)).ne', ?_⟩
@@ -76,7 +81,8 @@ theorem ConditionII.isBlaschkeSeq (hup : ∀ w ∈ Λ, 1 < w.im) (hii : Conditio
   field_simp
   ring
 
-/-- The convergence factors of `G`. -/
+/-- The convergence factor `c_λ` of the canonical product `G`: the real number
+`OCS.poissonConv (Im λ) (Re λ)`. -/
 def upperConv (w : ℂ) : ℝ :=
   OCS.poissonConv w.im w.re
 

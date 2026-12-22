@@ -35,4 +35,5 @@ Total: `log|B(z)| ≥ log|z - a| - 3 Im a - (8K₁ + 5C) · 2 Im a`.
 
 ## Implementation notes
 * The three pointwise estimates (the factor of `a`, far points, near points) are private lemmas.
+* The bound for the finite sums over the points other than `a` is the private `sum_neg_log_pseudoHyp_le`.
 * `K = 3 + 2 (8 K₁ + 5 C)`. In the factor of `a`, `log x ≤ x` is used in place of `x ≤ eˣ`.

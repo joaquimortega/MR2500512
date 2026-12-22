@@ -8,16 +8,17 @@ module
 public import BernsteinAlgebra.Sufficiency
 
 /-!
-# M12 — The example `{2^k (n + i)}`
+# The example `{2^k (n + i)}`
 
-See `blueprint/M12_Example.md`.  Page 4: this sequence is interpolating for `𝓑` and it is not
-interpolating for any Bernstein space `B_σ`.
+Page 4 of Massaneda and Ortega-Cerdà: the sequence `Λ = {2^k (n + i) : k ∈ ℕ, n ∈ ℤ}` is
+interpolating for `𝓑` and it is not interpolating for any Bernstein space `B_σ`.
 
-## Implementation notes
-
-The written proof is followed, with other explicit constants: in condition (i) the number of points
-is at most `10 · 2^k`; in condition (ii) the rows are summed over all `k ≥ 0` (not only `k ≥ 1`), so
-the bound is `2 S` instead of `S`.
+It satisfies condition (i): the points of `Λ` at distance at most `r = 2^k + 1` from a point of
+height `2^k` are at most `10 · 2^k`, each at distance at least `2^{k-1}` from it.  It satisfies
+condition (ii): the sum over the row of height `2^k` is bounded by a constant times `2^{-k}`.  So
+Theorem B applies.  On the other hand `∑ |Im λ|` over `Λ ∩ D(x, r)` is comparable to `r log r`, so
+the two-sided Carleson condition, necessary for interpolation in `B_σ`, fails.
+See `blueprint/M12_Example.md`.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology
@@ -119,6 +120,7 @@ private lemma half_le_norm_dpt_sub {k j : ℕ} {n m : ℤ} (h : dpt k n ≠ dpt 
     rw [pow_succ] at h1
     linarith
 
+/-- The sequence `{2^k (n + i)}` is discrete. -/
 theorem isDiscreteSeq_dyadicExample : IsDiscreteSeq dyadicExample := by
   intro r
   obtain ⟨N, hN⟩ := exists_nat_ge r
@@ -139,6 +141,65 @@ theorem isDiscreteSeq_dyadicExample : IsDiscreteSeq dyadicExample := by
   have h4 : |n| ≤ (N : ℤ) := by exact_mod_cast h2
   exact ⟨(k, n), by simpa [h3] using abs_le.1 h4, rfl⟩
 
+/-- At most `10 · 2^k` points of the example are at distance `≤ 2^k + 1` from `2^k (n + i)`. -/
+private lemma card_le_of_norm_sub_le (k : ℕ) (n : ℤ) {s : Finset ℂ}
+    (hs : ∀ w ∈ s, w ∈ dyadicExample ∧ ‖w - dpt k n‖ ≤ 2 ^ k + 1) :
+    (s.card : ℝ) ≤ 10 * 2 ^ k := by
+  have hk1 : (1 : ℝ) ≤ 2 ^ k := one_le_pow₀ one_le_two
+  obtain ⟨r, hr⟩ : ∃ r : ℝ, r = 2 ^ k + 1 := ⟨_, rfl⟩
+  have hr0 : 0 < r := by rw [hr]; positivity
+  rw [← hr] at hs
+  let row : ℕ → Finset ℤ := fun j ↦
+    Finset.Icc ⌈(dpt k n).re / 2 ^ j - r / 2 ^ j⌉ ⌊(dpt k n).re / 2 ^ j + r / 2 ^ j⌋
+  have hsub : s ⊆ (Finset.range (k + 2)).biUnion fun j ↦ (row j).image (dpt j) := by
+    intro w hw
+    obtain ⟨⟨j, m, rfl⟩, hball⟩ := hs w hw
+    change ‖dpt j m - dpt k n‖ ≤ r at hball
+    change dpt j m ∈ _
+    have hj : j < k + 2 := by
+      have h1 := (Complex.abs_im_le_norm (dpt j m - dpt k n)).trans hball
+      rw [sub_im, dpt_im, dpt_im] at h1
+      have h2 : (2 : ℝ) ^ j < 2 ^ (k + 2) := by
+        have := (le_abs_self _).trans h1
+        rw [pow_add]
+        linarith
+      exact (pow_lt_pow_iff_right₀ one_lt_two).1 h2
+    have hm : m ∈ row j := by
+      have h1 := (Complex.abs_re_le_norm (dpt j m - dpt k n)).trans hball
+      rw [sub_re, dpt_re j] at h1
+      have h0 : (0 : ℝ) < 2 ^ j := by positivity
+      have h2 : |(m : ℝ) - (dpt k n).re / 2 ^ j| ≤ r / 2 ^ j := by
+        have e : (m : ℝ) - (dpt k n).re / 2 ^ j = (2 ^ j * m - (dpt k n).re) / 2 ^ j := by
+          field_simp
+        rw [e, abs_div, abs_of_pos h0]
+        gcongr
+      rw [abs_le] at h2
+      rw [Finset.mem_Icc, Int.ceil_le, Int.le_floor]
+      constructor <;> linarith [h2.1, h2.2]
+    exact Finset.mem_biUnion.2 ⟨j, Finset.mem_range.2 hj, Finset.mem_image_of_mem _ hm⟩
+  have h1 : s.card ≤ ∑ j ∈ Finset.range (k + 2), (row j).card :=
+    (Finset.card_le_card hsub).trans <| Finset.card_biUnion_le.trans <|
+      Finset.sum_le_sum fun _ _ ↦ Finset.card_image_le
+  have h2 : ∀ j, ((row j).card : ℝ) ≤ 4 * 2 ^ k * (1 / 2) ^ j + 1 := by
+    intro j
+    refine (card_Icc_ceil_floor_le (by positivity)).trans ?_
+    have : 2 * (r / 2 ^ j) ≤ 4 * 2 ^ k * (1 / 2) ^ j := by
+      rw [one_div, inv_pow, ← div_eq_mul_inv, mul_div_assoc']
+      exact div_le_div_of_nonneg_right (by linarith) (by positivity)
+    linarith
+  have h3 : (k : ℝ) + 1 ≤ 2 ^ k := by exact_mod_cast (Nat.lt_two_pow_self (n := k))
+  calc (s.card : ℝ) ≤ ∑ j ∈ Finset.range (k + 2), ((row j).card : ℝ) := by exact_mod_cast h1
+    _ ≤ ∑ j ∈ Finset.range (k + 2), (4 * 2 ^ k * (1 / 2) ^ j + 1) :=
+        Finset.sum_le_sum fun j _ ↦ h2 j
+    _ = 4 * 2 ^ k * ∑ j ∈ Finset.range (k + 2), (1 / 2 : ℝ) ^ j + (k + 2) := by
+        rw [Finset.sum_add_distrib, ← Finset.mul_sum]
+        simp
+    _ ≤ 4 * 2 ^ k * 2 + (k + 2) := by
+        gcongr
+        exact sum_geometric_two_le _
+    _ ≤ 10 * 2 ^ k := by linarith
+
+/-- The sequence `{2^k (n + i)}` satisfies condition (i) of Theorem B. -/
 theorem conditionI_dyadicExample : ConditionI dyadicExample := by
   have hlog : (0 : ℝ) ≤ Real.log 4 := Real.log_nonneg (by norm_num)
   refine ⟨10 * Real.log 4 + 1, by positivity, ?_⟩
@@ -165,58 +226,9 @@ theorem conditionI_dyadicExample : ConditionI dyadicExample := by
     refine Real.log_le_log (div_pos hr0 h2) ?_
     rw [div_le_iff₀ h2]
     linarith [hr]
-  let row : ℕ → Finset ℤ := fun j ↦
-    Finset.Icc ⌈(dpt k n).re / 2 ^ j - r / 2 ^ j⌉ ⌊(dpt k n).re / 2 ^ j + r / 2 ^ j⌋
-  have hsub : s ⊆ (Finset.range (k + 2)).biUnion fun j ↦ (row j).image (dpt j) := by
-    intro w hw
+  have hcard : (s.card : ℝ) ≤ 10 * 2 ^ k := card_le_of_norm_sub_le k n fun w hw ↦ by
     rw [hs, Finset.mem_erase, Set.Finite.mem_toFinset] at hw
-    obtain ⟨-, ⟨j, m, rfl⟩, hball⟩ := hw
-    change dpt j m ∈ _ at hball
-    change dpt j m ∈ _
-    rw [mem_closedBall, Complex.dist_eq] at hball
-    have hj : j < k + 2 := by
-      have h1 := (Complex.abs_im_le_norm (dpt j m - dpt k n)).trans hball
-      rw [sub_im, dpt_im, dpt_im] at h1
-      have h2 : (2 : ℝ) ^ j < 2 ^ (k + 2) := by
-        have := (le_abs_self _).trans h1
-        rw [pow_add]
-        linarith
-      exact (pow_lt_pow_iff_right₀ one_lt_two).1 h2
-    have hm : m ∈ row j := by
-      have h1 := (Complex.abs_re_le_norm (dpt j m - dpt k n)).trans hball
-      rw [sub_re, dpt_re j] at h1
-      have h0 : (0 : ℝ) < 2 ^ j := by positivity
-      have h2 : |(m : ℝ) - (dpt k n).re / 2 ^ j| ≤ r / 2 ^ j := by
-        have e : (m : ℝ) - (dpt k n).re / 2 ^ j = (2 ^ j * m - (dpt k n).re) / 2 ^ j := by
-          field_simp
-        rw [e, abs_div, abs_of_pos h0]
-        gcongr
-      rw [abs_le] at h2
-      rw [Finset.mem_Icc, Int.ceil_le, Int.le_floor]
-      constructor <;> linarith [h2.1, h2.2]
-    exact Finset.mem_biUnion.2 ⟨j, Finset.mem_range.2 hj, Finset.mem_image_of_mem _ hm⟩
-  have hcard : (s.card : ℝ) ≤ 10 * 2 ^ k := by
-    have h1 : s.card ≤ ∑ j ∈ Finset.range (k + 2), (row j).card :=
-      (Finset.card_le_card hsub).trans <| Finset.card_biUnion_le.trans <|
-        Finset.sum_le_sum fun _ _ ↦ Finset.card_image_le
-    have h2 : ∀ j, ((row j).card : ℝ) ≤ 4 * 2 ^ k * (1 / 2) ^ j + 1 := by
-      intro j
-      refine (card_Icc_ceil_floor_le (by positivity)).trans ?_
-      have : 2 * (r / 2 ^ j) ≤ 4 * 2 ^ k * (1 / 2) ^ j := by
-        rw [one_div, inv_pow, ← div_eq_mul_inv, mul_div_assoc']
-        exact div_le_div_of_nonneg_right (by linarith) (by positivity)
-      linarith
-    have h3 : (k : ℝ) + 1 ≤ 2 ^ k := by exact_mod_cast (Nat.lt_two_pow_self (n := k))
-    calc (s.card : ℝ) ≤ ∑ j ∈ Finset.range (k + 2), ((row j).card : ℝ) := by exact_mod_cast h1
-      _ ≤ ∑ j ∈ Finset.range (k + 2), (4 * 2 ^ k * (1 / 2) ^ j + 1) :=
-          Finset.sum_le_sum fun j _ ↦ h2 j
-      _ = 4 * 2 ^ k * ∑ j ∈ Finset.range (k + 2), (1 / 2 : ℝ) ^ j + (k + 2) := by
-          rw [Finset.sum_add_distrib, ← Finset.mul_sum]
-          simp
-      _ ≤ 4 * 2 ^ k * 2 + (k + 2) := by
-          gcongr
-          exact sum_geometric_two_le _
-      _ ≤ 10 * 2 ^ k := by linarith
+    exact ⟨hw.2.1, by rw [← dist_eq_norm]; exact hw.2.2⟩
   have hsum : ∑ w ∈ s, Real.log (r / ‖dpt k n - w‖) ≤ 10 * 2 ^ k * Real.log 4 := by
     refine (Finset.sum_le_card_nsmul s _ _ hterm).trans ?_
     rw [nsmul_eq_mul]
@@ -227,6 +239,7 @@ theorem conditionI_dyadicExample : ConditionI dyadicExample := by
     linarith
   linarith [h4]
 
+/-- The sequence `{2^k (n + i)}` satisfies condition (ii) of Theorem B. -/
 theorem conditionII_dyadicExample : ConditionII dyadicExample := by
   set S : ℝ≥0∞ := ∑' n : ℤ, ENNReal.ofReal (1 / ((n : ℝ) ^ 2 + 1))
   have hStop : S ≠ ⊤ := by
@@ -293,6 +306,140 @@ theorem isInterpolation_dyadicExample : IsInterpolation dyadicExample :=
   (theoremB isDiscreteSeq_dyadicExample).2
     ⟨conditionI_dyadicExample, conditionII_dyadicExample⟩
 
+private lemma dpt_sub_ofReal_re (x : ℝ) (k : ℕ) (n : ℤ) :
+    (dpt k n - x).re = 2 ^ k * ((n : ℝ) - x / 2 ^ k) := by
+  rw [sub_re, dpt_re, ofReal_re]
+  field_simp
+
+/-- Lower bound: each of the rows with `2^k ≤ r / 2` contributes at least `r / 2`. -/
+private lemma le_tsum_indicator_ball (x : ℝ) {r : ℝ} (hr : 4 ≤ r) :
+    ENNReal.ofReal (1 / (4 * Real.log 2) * (r * Real.log r)) ≤
+      ∑' k, ∑' n, (ball (x : ℂ) r).indicator (fun w ↦ ENNReal.ofReal |w.im|) (dpt k n) := by
+  have hr0 : 0 < r := by linarith
+  have hlr : 2 * Real.log 2 ≤ Real.log r := by
+    have h := Real.log_le_log (by norm_num) hr
+    rwa [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow, Nat.cast_ofNat] at h
+  set g : ℂ → ℝ≥0∞ := fun w ↦ ENNReal.ofReal |w.im|
+  have hg : ∀ k n, dpt k n ∈ ball (x : ℂ) r →
+      (ball (x : ℂ) r).indicator g (dpt k n) = ENNReal.ofReal (2 ^ k) := by
+    intro k n h
+    rw [indicator_of_mem h]
+    simp only [g, dpt_im]
+    rw [abs_of_pos (by positivity)]
+  obtain ⟨N, hN, hN'⟩ := exists_nat_pow_near (x := r / 2) (by linarith) (one_lt_two (α := ℝ))
+  have hrow : ∀ k ∈ Finset.range (N + 1),
+      ENNReal.ofReal (r / 2) ≤ ∑' n, (ball (x : ℂ) r).indicator g (dpt k n) := by
+    intro k hk
+    have h0 : (0 : ℝ) < 2 ^ k := by positivity
+    have hk' : (2 : ℝ) ^ k ≤ r / 2 :=
+      (pow_le_pow_right₀ one_le_two (Finset.mem_range_succ_iff.1 hk)).trans hN
+    set ρ : ℝ := r / 2 / 2 ^ k
+    have hρ1 : 1 ≤ ρ := (one_le_div h0).2 hk'
+    have hρk : ρ * 2 ^ k = r / 2 := div_mul_cancel₀ _ h0.ne'
+    set t := Finset.Ioo ⌊x / 2 ^ k - ρ⌋ ⌈x / 2 ^ k + ρ⌉ with ht
+    have hval : ∀ n ∈ t, (ball (x : ℂ) r).indicator g (dpt k n) = ENNReal.ofReal (2 ^ k) := by
+      intro n hn
+      refine hg k n ?_
+      rw [ht, mem_Ioo_floor_ceil] at hn
+      rw [mem_ball, Complex.dist_eq]
+      refine (Complex.norm_le_abs_re_add_abs_im _).trans_lt ?_
+      have h1 : |(dpt k n - x).re| < r / 2 := by
+        rw [dpt_sub_ofReal_re, abs_mul, abs_of_pos h0, ← hρk, mul_comm ρ]
+        exact mul_lt_mul_of_pos_left hn h0
+      have h2 : |(dpt k n - x).im| ≤ r / 2 := by
+        rw [sub_im, dpt_im, ofReal_im, sub_zero, abs_of_pos h0]
+        exact hk'
+      linarith
+    refine le_trans ?_ (sum_le_tsum t)
+    rw [Finset.sum_congr rfl hval, Finset.sum_const, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
+      ← ENNReal.ofReal_mul (Nat.cast_nonneg _), ← hρk]
+    refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right ?_ h0.le)
+    have h1 : 2 * ρ - 1 ≤ (t.card : ℝ) :=
+      (card_Ioo_floor_ceil (y := x / 2 ^ k) (by linarith : 0 < ρ)).1
+    linarith
+  refine le_trans ?_ (sum_le_tsum (Finset.range (N + 1)))
+  refine le_trans ?_ (Finset.sum_le_sum hrow)
+  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
+    ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  have h1 : Real.log (r / 2) ≤ (N + 1 : ℕ) * Real.log 2 := by
+    rw [← Real.log_pow]
+    exact Real.log_le_log (by positivity) hN'.le
+  rw [Real.log_div hr0.ne' two_ne_zero] at h1
+  have h2 : Real.log r / (2 * Real.log 2) ≤ (N + 1 : ℕ) := by
+    rw [div_le_iff₀ (by positivity)]
+    linarith
+  calc 1 / (4 * Real.log 2) * (r * Real.log r)
+      = Real.log r / (2 * Real.log 2) * (r / 2) := by field_simp; ring
+    _ ≤ (N + 1 : ℕ) * (r / 2) := mul_le_mul_of_nonneg_right h2 (by positivity)
+
+/-- Upper bound: only the rows with `2^k < r` count, and each contributes at most `3 r`. -/
+private lemma tsum_indicator_ball_le (x : ℝ) {r : ℝ} (hr : 4 ≤ r) :
+    ∑' k, ∑' n, (ball (x : ℂ) r).indicator (fun w ↦ ENNReal.ofReal |w.im|) (dpt k n) ≤
+      ENNReal.ofReal (6 / Real.log 2 * (r * Real.log r)) := by
+  have hlog2 : 0 < Real.log 2 := Real.log_pos one_lt_two
+  have : 0 < r := by linarith
+  have hlr : Real.log 2 ≤ Real.log r := Real.log_le_log two_pos (by linarith)
+  set g : ℂ → ℝ≥0∞ := fun w ↦ ENNReal.ofReal |w.im|
+  obtain ⟨N, hN, hN'⟩ := exists_nat_pow_near (x := r) (by linarith) (one_lt_two (α := ℝ))
+  have hmem : ∀ k n, dpt k n ∈ ball (x : ℂ) r →
+      (2 : ℝ) ^ k < r ∧ |(n : ℝ) - x / 2 ^ k| < r / 2 ^ k := by
+    intro k n h
+    have h0 : (0 : ℝ) < 2 ^ k := by positivity
+    rw [mem_ball, Complex.dist_eq] at h
+    constructor
+    · have h1 := (Complex.abs_im_le_norm (dpt k n - x)).trans_lt h
+      rwa [sub_im, dpt_im, ofReal_im, sub_zero, abs_of_pos h0] at h1
+    · have h1 := (Complex.abs_re_le_norm (dpt k n - x)).trans_lt h
+      rw [dpt_sub_ofReal_re, abs_mul, abs_of_pos h0] at h1
+      rwa [lt_div_iff₀' h0]
+  have hzero : ∀ k ∉ Finset.range (N + 1),
+      ∑' n, (ball (x : ℂ) r).indicator g (dpt k n) = 0 := by
+    intro k hk
+    refine tsum_eq_zero_iff.2 fun n ↦ indicator_of_notMem (fun h ↦ hk ?_) _
+    have h1 := (pow_lt_pow_iff_right₀ one_lt_two).1 ((hmem k n h).1.trans hN')
+    exact Finset.mem_range.2 h1
+  have hrow : ∀ k ∈ Finset.range (N + 1),
+      ∑' n, (ball (x : ℂ) r).indicator g (dpt k n) ≤ ENNReal.ofReal (3 * r) := by
+    intro k hk
+    have h0 : (0 : ℝ) < 2 ^ k := by positivity
+    have hk' : (2 : ℝ) ^ k ≤ r :=
+      (pow_le_pow_right₀ one_le_two (Finset.mem_range_succ_iff.1 hk)).trans hN
+    set ρ : ℝ := r / 2 ^ k
+    have hρk : ρ * 2 ^ k = r := div_mul_cancel₀ _ h0.ne'
+    set t := Finset.Ioo ⌊x / 2 ^ k - ρ⌋ ⌈x / 2 ^ k + ρ⌉ with ht
+    have hout : ∀ n ∉ t, (ball (x : ℂ) r).indicator g (dpt k n) = 0 := by
+      intro n hn
+      refine indicator_of_notMem (fun h ↦ hn ?_) _
+      rw [ht, mem_Ioo_floor_ceil]
+      exact (hmem k n h).2
+    rw [tsum_eq_sum hout]
+    refine (Finset.sum_le_card_nsmul t _ (ENNReal.ofReal (2 ^ k)) fun n _ ↦ ?_).trans ?_
+    · refine (indicator_le_self _ g _).trans_eq ?_
+      simp only [g, dpt_im]
+      rw [abs_of_pos h0]
+    rw [nsmul_eq_mul, ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have h1 : (t.card : ℝ) ≤ 2 * ρ + 1 :=
+      (card_Ioo_floor_ceil (y := x / 2 ^ k) (by positivity : 0 < ρ)).2
+    have h2 := mul_le_mul_of_nonneg_right h1 h0.le
+    linarith
+  rw [tsum_eq_sum hzero]
+  refine (Finset.sum_le_sum hrow).trans ?_
+  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
+    ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  have h1 : (N : ℝ) * Real.log 2 ≤ Real.log r := by
+    rw [← Real.log_pow]
+    exact Real.log_le_log (by positivity) hN
+  have h2 : ((N + 1 : ℕ) : ℝ) ≤ 2 * Real.log r / Real.log 2 := by
+    rw [le_div_iff₀ hlog2]
+    push_cast
+    linarith
+  calc ((N + 1 : ℕ) : ℝ) * (3 * r) ≤ 2 * Real.log r / Real.log 2 * (3 * r) :=
+        mul_le_mul_of_nonneg_right h2 (by positivity)
+    _ = 6 / Real.log 2 * (r * Real.log r) := by ring
+
 /-- `∑_{λ ∈ Λ ∩ D} |Im λ| ≃ r log r` for the discs `D` of radius `r ≥ r₀` centred on the real line
 (p. 4). -/
 theorem sum_abs_im_dyadicExample :
@@ -301,133 +448,10 @@ theorem sum_abs_im_dyadicExample :
           ∑' w : ↥(dyadicExample ∩ ball (x : ℂ) r), ENNReal.ofReal |(w : ℂ).im| ∧
         ∑' w : ↥(dyadicExample ∩ ball (x : ℂ) r), ENNReal.ofReal |(w : ℂ).im| ≤
           ENNReal.ofReal (C * (r * Real.log r)) := by
-  have hlog2 : 0 < Real.log 2 := Real.log_pos one_lt_two
   refine ⟨1 / (4 * Real.log 2), 6 / Real.log 2, 4, by positivity, by positivity, by norm_num,
     fun x r hr ↦ ?_⟩
-  have hr0 : 0 < r := by linarith
-  have hlr : 2 * Real.log 2 ≤ Real.log r := by
-    have h := Real.log_le_log (by norm_num) hr
-    rwa [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow, Nat.cast_ofNat] at h
-  let g : ℂ → ℝ≥0∞ := fun w ↦ ENNReal.ofReal |w.im|
-  change ENNReal.ofReal _ ≤ ∑' w : ↥(dyadicExample ∩ ball (x : ℂ) r), g w ∧
-    ∑' w : ↥(dyadicExample ∩ ball (x : ℂ) r), g w ≤ ENNReal.ofReal _
-  rw [tsum_dyadicExample_inter _ g]
-  have hg : ∀ k n, dpt k n ∈ ball (x : ℂ) r →
-      (ball (x : ℂ) r).indicator g (dpt k n) = ENNReal.ofReal (2 ^ k) := by
-    intro k n h
-    rw [indicator_of_mem h]
-    simp only [g, dpt_im]
-    rw [abs_of_pos (by positivity)]
-  have hre : ∀ (k : ℕ) (n : ℤ),
-      (dpt k n - x).re = 2 ^ k * ((n : ℝ) - x / 2 ^ k) := by
-    intro k n
-    rw [sub_re, dpt_re, ofReal_re]
-    field_simp
-  constructor
-  · obtain ⟨N, hN, hN'⟩ := exists_nat_pow_near (x := r / 2) (by linarith) (one_lt_two (α := ℝ))
-    have hrow : ∀ k ∈ Finset.range (N + 1),
-        ENNReal.ofReal (r / 2) ≤ ∑' n, (ball (x : ℂ) r).indicator g (dpt k n) := by
-      intro k hk
-      have h0 : (0 : ℝ) < 2 ^ k := by positivity
-      have hk' : (2 : ℝ) ^ k ≤ r / 2 :=
-        (pow_le_pow_right₀ one_le_two (Finset.mem_range_succ_iff.1 hk)).trans hN
-      set ρ : ℝ := r / 2 / 2 ^ k
-      have hρ1 : 1 ≤ ρ := (one_le_div h0).2 hk'
-      have hρk : ρ * 2 ^ k = r / 2 := div_mul_cancel₀ _ h0.ne'
-      set t := Finset.Ioo ⌊x / 2 ^ k - ρ⌋ ⌈x / 2 ^ k + ρ⌉ with ht
-      have hval : ∀ n ∈ t, (ball (x : ℂ) r).indicator g (dpt k n) = ENNReal.ofReal (2 ^ k) := by
-        intro n hn
-        refine hg k n ?_
-        rw [ht, mem_Ioo_floor_ceil] at hn
-        rw [mem_ball, Complex.dist_eq]
-        refine (Complex.norm_le_abs_re_add_abs_im _).trans_lt ?_
-        have h1 : |(dpt k n - x).re| < r / 2 := by
-          rw [hre, abs_mul, abs_of_pos h0, ← hρk, mul_comm ρ]
-          exact mul_lt_mul_of_pos_left hn h0
-        have h2 : |(dpt k n - x).im| ≤ r / 2 := by
-          rw [sub_im, dpt_im, ofReal_im, sub_zero, abs_of_pos h0]
-          exact hk'
-        linarith
-      refine le_trans ?_ (sum_le_tsum t)
-      rw [Finset.sum_congr rfl hval, Finset.sum_const, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
-        ← ENNReal.ofReal_mul (Nat.cast_nonneg _), ← hρk]
-      refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right ?_ h0.le)
-      have h1 : 2 * ρ - 1 ≤ (t.card : ℝ) :=
-        (card_Ioo_floor_ceil (y := x / 2 ^ k) (by linarith : 0 < ρ)).1
-      linarith
-    refine le_trans ?_ (sum_le_tsum (Finset.range (N + 1)))
-    refine le_trans ?_ (Finset.sum_le_sum hrow)
-    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
-      ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
-    refine ENNReal.ofReal_le_ofReal ?_
-    have h1 : Real.log (r / 2) ≤ (N + 1 : ℕ) * Real.log 2 := by
-      rw [← Real.log_pow]
-      exact Real.log_le_log (by positivity) hN'.le
-    rw [Real.log_div hr0.ne' two_ne_zero] at h1
-    have h2 : Real.log r / (2 * Real.log 2) ≤ (N + 1 : ℕ) := by
-      rw [div_le_iff₀ (by positivity)]
-      linarith
-    calc 1 / (4 * Real.log 2) * (r * Real.log r)
-        = Real.log r / (2 * Real.log 2) * (r / 2) := by field_simp; ring
-      _ ≤ (N + 1 : ℕ) * (r / 2) := mul_le_mul_of_nonneg_right h2 (by positivity)
-  · obtain ⟨N, hN, hN'⟩ := exists_nat_pow_near (x := r) (by linarith) (one_lt_two (α := ℝ))
-    have hmem : ∀ k n, dpt k n ∈ ball (x : ℂ) r →
-        (2 : ℝ) ^ k < r ∧ |(n : ℝ) - x / 2 ^ k| < r / 2 ^ k := by
-      intro k n h
-      have h0 : (0 : ℝ) < 2 ^ k := by positivity
-      rw [mem_ball, Complex.dist_eq] at h
-      constructor
-      · have h1 := (Complex.abs_im_le_norm (dpt k n - x)).trans_lt h
-        rwa [sub_im, dpt_im, ofReal_im, sub_zero, abs_of_pos h0] at h1
-      · have h1 := (Complex.abs_re_le_norm (dpt k n - x)).trans_lt h
-        rw [hre, abs_mul, abs_of_pos h0] at h1
-        rwa [lt_div_iff₀' h0]
-    have hzero : ∀ k ∉ Finset.range (N + 1),
-        ∑' n, (ball (x : ℂ) r).indicator g (dpt k n) = 0 := by
-      intro k hk
-      refine tsum_eq_zero_iff.2 fun n ↦ indicator_of_notMem (fun h ↦ hk ?_) _
-      have h1 := (pow_lt_pow_iff_right₀ one_lt_two).1 ((hmem k n h).1.trans hN')
-      exact Finset.mem_range.2 h1
-    have hrow : ∀ k ∈ Finset.range (N + 1),
-        ∑' n, (ball (x : ℂ) r).indicator g (dpt k n) ≤ ENNReal.ofReal (3 * r) := by
-      intro k hk
-      have h0 : (0 : ℝ) < 2 ^ k := by positivity
-      have hk' : (2 : ℝ) ^ k ≤ r :=
-        (pow_le_pow_right₀ one_le_two (Finset.mem_range_succ_iff.1 hk)).trans hN
-      set ρ : ℝ := r / 2 ^ k
-      have hρk : ρ * 2 ^ k = r := div_mul_cancel₀ _ h0.ne'
-      set t := Finset.Ioo ⌊x / 2 ^ k - ρ⌋ ⌈x / 2 ^ k + ρ⌉ with ht
-      have hout : ∀ n ∉ t, (ball (x : ℂ) r).indicator g (dpt k n) = 0 := by
-        intro n hn
-        refine indicator_of_notMem (fun h ↦ hn ?_) _
-        rw [ht, mem_Ioo_floor_ceil]
-        exact (hmem k n h).2
-      rw [tsum_eq_sum hout]
-      refine (Finset.sum_le_card_nsmul t _ (ENNReal.ofReal (2 ^ k)) fun n _ ↦ ?_).trans ?_
-      · refine (indicator_le_self _ g _).trans_eq ?_
-        simp only [g, dpt_im]
-        rw [abs_of_pos h0]
-      rw [nsmul_eq_mul, ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
-      refine ENNReal.ofReal_le_ofReal ?_
-      have h1 : (t.card : ℝ) ≤ 2 * ρ + 1 :=
-        (card_Ioo_floor_ceil (y := x / 2 ^ k) (by positivity : 0 < ρ)).2
-      have h2 := mul_le_mul_of_nonneg_right h1 h0.le
-      linarith
-    rw [tsum_eq_sum hzero]
-    refine (Finset.sum_le_sum hrow).trans ?_
-    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
-      ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
-    refine ENNReal.ofReal_le_ofReal ?_
-    have h1 : (N : ℝ) * Real.log 2 ≤ Real.log r := by
-      rw [← Real.log_pow]
-      exact Real.log_le_log (by positivity) hN
-    have h2 : ((N + 1 : ℕ) : ℝ) ≤ 2 * Real.log r / Real.log 2 := by
-      rw [le_div_iff₀ hlog2]
-      push_cast
-      linarith
-    calc ((N + 1 : ℕ) : ℝ) * (3 * r) ≤ 2 * Real.log r / Real.log 2 * (3 * r) :=
-          mul_le_mul_of_nonneg_right h2 (by positivity)
-      _ = 6 / Real.log 2 * (r * Real.log r) := by ring
+  rw [tsum_dyadicExample_inter _ fun w ↦ ENNReal.ofReal |w.im|]
+  exact ⟨le_tsum_indicator_ball x hr, tsum_indicator_ball_le x hr⟩
 
 /-- The two-sided Carleson condition fails for the example (p. 4). -/
 theorem not_isTwoSidedCarleson_dyadicExample : ¬ IsTwoSidedCarleson dyadicExample := by

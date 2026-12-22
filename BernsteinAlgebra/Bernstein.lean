@@ -8,18 +8,22 @@ module
 public import BernsteinAlgebra.Basic
 public import OrtegaCerdaSeip.Bernstein.PhragmenLindelof
 public import OrtegaCerdaSeip.Necessity.SepCarleson
-public import OrtegaCerdaSeip.Sufficiency.Theorem1
+public import OrtegaCerdaSeip.Interpolation.Basic
 
 /-!
-# M08 — The Bernstein spaces `B_σ` and the theorem of [OS99]
+# The Bernstein spaces `B_σ` and the theorem of [OS99]
 
-See `blueprint/M08_Bernstein.md`.  The definitions of this paper agree with those of the
-formalization of J. Ortega-Cerdà, K. Seip, *Multipliers for entire functions and an interpolation
-problem of Beurling* [OS99] (folder `OrtegaCerdaSeip`).  The quotation of its Theorem 1 on p. 3 uses
-a distance with which the statement is false (`quoted_theorem_printed_false`): the distance of
-[OS99] is `|z - ζ| / (1 + |z - conj ζ|)`.  From that theorem this project uses the sufficiency and
-the necessity of the separation and of the Carleson condition; the necessity of the density
-condition is not used, and is not vendored.
+The definitions of Massaneda and Ortega-Cerdà agree with those of the formalization of
+J. Ortega-Cerdà, K. Seip, *Multipliers for entire functions and an interpolation problem of
+Beurling* [OS99] (folder `OrtegaCerdaSeip`): the space `B_σ`, interpolation for `B_σ`, the two-sided
+Carleson condition and the upper density.  Also, `𝓑` is the space of the entire functions of
+exponential type that are bounded on `ℝ` (p. 1, `memB_iff_exponentialType`).
+
+The quotation of Theorem 1 of [OS99] on pp. 2–3 uses a distance with which the statement is false
+(`quoted_theorem_printed_false`): the distance of [OS99] is `|z - ζ| / (1 + |z - conj ζ|)`.  From
+that theorem this project uses the sufficiency and the necessity of the separation and of the
+Carleson condition; the necessity of the density condition is not used, and is not vendored.
+See `blueprint/M08_Bernstein.md`.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology
@@ -43,13 +47,16 @@ theorem memBernsteinSpace_iff (hσ : 0 ≤ σ) : MemBernsteinSpace σ f ↔ OCS.
     obtain ⟨M, hM⟩ := h.2.2
     exact ⟨h.1, M, h.norm_mul_exp_le hσ hM⟩
 
+/-- Interpolation for `B_σ` in the sense of this paper and in the sense of [OS99] are the same. -/
 theorem isBernsteinInterpolating_iff (hσ : 0 ≤ σ) :
     IsBernsteinInterpolating σ Λ ↔ OCS.IsInterpolating σ Λ := by
   simp only [IsBernsteinInterpolating, OCS.IsInterpolating, memBernsteinSpace_iff hσ]
 
+/-- The two-sided Carleson condition of this paper is that of [OS99]. -/
 theorem isTwoSidedCarleson_iff : IsTwoSidedCarleson Λ ↔ OCS.IsTwoSidedCarlesonSeq Λ :=
   Iff.rfl
 
+/-- The upper density `D⁺(Λ)` of this paper is that of [OS99]. -/
 theorem upperDensity_eq : upperDensity Λ = OCS.upperDensity Λ := by
   rfl
 

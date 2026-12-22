@@ -6,14 +6,22 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import BernsteinAlgebra.Counting
-public import BernsteinAlgebra.TheoremA
 public import OrtegaCerdaSeip.Products.Blaschke
 
 /-!
-# M07 — Theorem B, necessity
+# Theorem B, necessity
 
-See `blueprint/M07_Necessity.md`.  Section 3.1 of the paper (p. 8): (i) by Jensen's formula in the
-discs `D(λ, |Im λ| + 1)`, (ii) by Jensen's formula in the half-planes.
+If `Λ` has peak functions (condition (c) of Theorem A), then it satisfies conditions (i) and (ii)
+of Theorem B: Section 3.1 of Massaneda and Ortega-Cerdà (p. 8).
+
+* (i) is Jensen's inequality for the peak function `f_λ` in the disc `D(λ, |Im λ| + 1)`.
+* (ii): in the upper half-plane, `f_λ(z) e^{iCz}` is bounded, so it is dominated by a finite
+  Blaschke product with zeros in `Λ`; at `λ` this gives Jensen's inequality in the half-plane.
+  It shows that `∑ Im λ' / |λ - conj λ'|²` over the `λ' ≠ λ` with `Im λ' > 1` is bounded uniformly
+  in the `λ` with `Im λ > 1`, and then so is the sum of condition (ii) at any real point.  The
+  lower half-plane follows by `z ↦ -z`.
+
+See `blueprint/M07_Necessity.md`.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology
@@ -75,17 +83,17 @@ private theorem norm_mul_prod_div_le {a : ℂ} {r K : ℝ} (hr : 0 < r) (s : Fin
     exact ih g hgd hgK hg0 ha.2
 
 /-- **Jensen's inequality** in a disc: if `f` is entire, `f(a) = 1`, `|f| ≤ K` on the closed disc
-`D(a, r)` and `f` vanishes on the finite set `s ⊆ D(a, r) ∖ {a}`, then
-`∑_{w ∈ s} log (r / |a - w|) ≤ log K`. -/
+`D(a, r)` and `f` vanishes on the finite set `s`, then `∑_{w ∈ s} log (r / |a - w|) ≤ log K`.
+(The zeros outside the disc contribute negative terms.) -/
 theorem sum_log_le_of_jensen {f : ℂ → ℂ} (hf : Differentiable ℂ f) {a : ℂ} (ha : f a = 1) {r K : ℝ}
     (hr : 0 < r) (hK : ∀ z ∈ closedBall a r, ‖f z‖ ≤ K) {s : Finset ℂ}
-    (hs : ∀ w ∈ s, f w = 0 ∧ ‖a - w‖ ≤ r) :
+    (hs : ∀ w ∈ s, f w = 0) :
     ∑ w ∈ s, Real.log (r / ‖a - w‖) ≤ Real.log K := by
-  have has : a ∉ s := fun h ↦ one_ne_zero (ha.symm.trans (hs a h).1)
+  have has : a ∉ s := fun h ↦ one_ne_zero (ha.symm.trans (hs a h))
   have hpos : ∀ w ∈ s, 0 < r / ‖a - w‖ := fun w hw ↦
     div_pos hr (norm_pos_iff.2 (sub_ne_zero.2 fun e ↦ has (e ▸ hw)))
   have h := norm_mul_prod_div_le hr s f hf (fun z hz ↦ hK z (sphere_subset_closedBall hz))
-    (fun w hw ↦ (hs w hw).1) has
+    hs has
   rw [ha, norm_one, one_mul] at h
   rw [← Real.log_prod fun w hw ↦ (hpos w hw).ne']
   exact Real.log_le_log (Finset.prod_pos hpos) h
@@ -112,7 +120,7 @@ theorem HasPeakFunctions.conditionI (h : HasPeakFunctions Λ) : ConditionI Λ :=
   have hJ := sum_log_le_of_jensen hfB.1 hfw hr0 hK
     (s := (hd.finite_inter_closedBall w r).toFinset.erase w) fun v hv ↦ by
       rw [Finset.mem_erase, Set.Finite.mem_toFinset] at hv
-      exact ⟨hf0 v hv.2.1 hv.1, by rw [norm_sub_rev]; exact mem_closedBall_iff_norm.1 hv.2.2⟩
+      exact hf0 v hv.2.1 hv.1
   rw [Real.log_mul (by positivity) (by positivity), Real.log_mul hA.ne' (by positivity),
     Real.log_exp, Real.log_exp] at hJ
   have hy := abs_nonneg w.im
@@ -156,13 +164,9 @@ theorem HasPeakFunctions.exists_sum_neg_log_pseudoHyp_le (h : HasPeakFunctions �
   rw [OCS.norm_finBlaschke hsim] at key
   have hga : ‖g a‖ = Real.exp (-C * a.im) := by simp only [hg, hfa, one_mul, hexp]
   rw [hga] at key
-  have hρ : ∀ w ∈ s, 0 < OCS.pseudoHyp a w := fun w hw ↦ by
-    have h1 : a - w ≠ 0 := sub_ne_zero.2 (hs w hw).2.1.symm
-    have h2 : a - conj w ≠ 0 := fun e ↦ by
-      have := congrArg Complex.im e
-      simp only [sub_im, conj_im, sub_neg_eq_add, zero_im] at this
-      linarith [hsim w hw]
-    exact div_pos (norm_pos_iff.2 h1) (norm_pos_iff.2 h2)
+  have hρ : ∀ w ∈ s, 0 < OCS.pseudoHyp a w := fun w hw ↦
+    div_pos (norm_pos_iff.2 (sub_ne_zero.2 (hs w hw).2.1.symm))
+      (norm_pos_iff.2 (OCS.sub_conj_ne_zero_of_im_pos ha0 (hsim w hw).le))
   have hP := Finset.prod_pos hρ
   have hlog := Real.log_le_log (Real.exp_pos _) key
   rw [Real.log_mul (by positivity) hP.ne', Real.log_mul hA.ne' (by positivity), Real.log_exp,
@@ -172,7 +176,8 @@ theorem HasPeakFunctions.exists_sum_neg_log_pseudoHyp_le (h : HasPeakFunctions �
   have h2 : 0 ≤ |Real.log A| * a.im := mul_nonneg (abs_nonneg _) ha0.le
   nlinarith
 
-/-- The previous inequality after `1 - t ≤ log (1 / t)`, with `t = ρ²`. -/
+/-- Jensen's inequality in the upper half-plane after `1 - t ≤ log (1 / t)`, with `t = ρ²`:
+`4 Im λ ∑ Im λ' / |λ - conj λ'|² ≤ 2 K (Im λ + 1)`. -/
 private theorem HasPeakFunctions.exists_sum_im_mul_div_le (h : HasPeakFunctions Λ) :
     ∃ K : ℝ, 0 < K ∧ ∀ a ∈ Λ, 0 < a.im → ∀ s : Finset ℂ,
       (∀ w ∈ s, w ∈ Λ ∧ w ≠ a ∧ 0 < w.im) →
@@ -183,12 +188,9 @@ private theorem HasPeakFunctions.exists_sum_im_mul_div_le (h : HasPeakFunctions 
       4 * a.im * (w.im / ‖a - conj w‖ ^ 2) ≤ 2 * -Real.log (OCS.pseudoHyp a w) := by
     intro w hw
     have hw0 := (hs w hw).2.2
-    have hρ : 0 < OCS.pseudoHyp a w := by
-      have h2 : a - conj w ≠ 0 := fun e ↦ by
-        have := congrArg Complex.im e
-        simp only [sub_im, conj_im, sub_neg_eq_add, zero_im] at this
-        linarith
-      exact div_pos (norm_pos_iff.2 (sub_ne_zero.2 (hs w hw).2.1.symm)) (norm_pos_iff.2 h2)
+    have hρ : 0 < OCS.pseudoHyp a w :=
+      div_pos (norm_pos_iff.2 (sub_ne_zero.2 (hs w hw).2.1.symm))
+        (norm_pos_iff.2 (OCS.sub_conj_ne_zero_of_im_pos ha0 hw0.le))
     have h3 := Real.log_le_sub_one_of_pos (pow_pos hρ 2)
     rw [Real.log_pow, Nat.cast_ofNat] at h3
     have h4 := OCS.one_sub_pseudoHyp_sq ha0 hw0
@@ -229,10 +231,8 @@ theorem HasPeakFunctions.isBlaschkeSeq_upper (h : HasPeakFunctions Λ) :
       rw [Finset.mul_sum]
       refine Finset.sum_le_sum fun w hw ↦ ?_
       have hw0 := (htS w hw).2.2
-      have hn : 0 < ‖(a : ℂ) - conj w‖ := norm_pos_iff.2 fun e ↦ by
-        have := congrArg Complex.im e
-        simp only [sub_im, conj_im, sub_neg_eq_add, zero_im] at this
-        linarith
+      have hn : 0 < ‖(a : ℂ) - conj w‖ :=
+        norm_pos_iff.2 (OCS.sub_conj_ne_zero_of_im_pos ha0 hw0.le)
       have h3 : ‖(a : ℂ) - conj w‖ ≤ ‖(a : ℂ)‖ + ‖w‖ :=
         (norm_sub_le _ _).trans_eq (by rw [Complex.norm_conj])
       have h4 : ‖(a : ℂ) - conj w‖ ^ 2 ≤ 2 * (1 + ‖(a : ℂ)‖ ^ 2) * (1 + ‖w‖ ^ 2) := by
@@ -298,10 +298,8 @@ theorem HasPeakFunctions.exists_sum_upper_le (h : HasPeakFunctions Λ) :
     intro w hw
     have hws := Finset.mem_of_mem_erase hw
     have hw1 := (hs w hws).2
-    have h3 : 0 < ‖a - conj w‖ := norm_pos_iff.2 fun e ↦ by
-      have := congrArg Complex.im e
-      simp only [sub_im, conj_im, sub_neg_eq_add, zero_im] at this
-      linarith
+    have h3 : 0 < ‖a - conj w‖ := norm_pos_iff.2
+      (OCS.sub_conj_ne_zero_of_im_pos (one_pos.trans ha1) (one_pos.trans hw1).le)
     have h4 : 0 < ‖(x : ℂ) - w‖ := norm_pos_iff.2 fun e ↦ by
       have := congrArg Complex.im e
       simp only [sub_im, ofReal_im, zero_sub, zero_im, neg_eq_zero] at this

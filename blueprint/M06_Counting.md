@@ -51,4 +51,7 @@ theorem ConditionII.neg (hii : ConditionII Λ) : ConditionII (-Λ)
 * `finite_inter_closedBall`, `countable`, `mono` of `IsDiscreteSeq` live in `WeakSeparation.lean` (M02).
 * `integratedCountingFun_eq_sum`: the integrand of a point at distance `ρ` is written as the indicator of `[ρ, r]`
   times `t⁻¹`, so that no splitting of the integral is needed.
-* NOTEBOOK: on p. 8 the paper says that condition (ii) implies the weak separation; it is condition (i).
+* On p. 8 the paper says that condition (ii) implies the weak separation; it is condition (i).
+* `sum_log_le_integratedCountingFun` and `ConditionI.mono` both follow from the private
+  `sum_log_add_log_le_integratedCountingFun` (`∑_{s} log (r / |a - w|) + log r ≤ N_Λ(a, r)` for
+  every `r > 0`).

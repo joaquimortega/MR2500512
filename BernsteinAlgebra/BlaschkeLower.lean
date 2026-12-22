@@ -5,13 +5,18 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
+public import BernsteinAlgebra.Counting
 public import BernsteinAlgebra.Multiplier
 
 /-!
-# M10 — Lower bound of the Blaschke product near the points of `Λ`
+# Lower bound of the Blaschke product near the points of `Λ`
 
-See `blueprint/M10_BlaschkeLower.md`.  On p. 9 the paper says that conditions (i) and (ii) imply
-`|B(z)| ≥ ε e^{-C |Im z|}` on the circles `∂D_λ`.  This is the proof.
+On p. 9, Massaneda and Ortega-Cerdà state that conditions (i) and (ii) imply
+`|B(z)| ≥ ε e^{-C |Im z|}` on the circles `∂D_λ`.  This is proved here
+(`exists_norm_blaschkeProd_ge`) for `Λ ⊆ {Im z > 1}`.  In the sum
+`log |B(z)| = ∑ log ρ(z, λ')`, `ρ` the pseudo-hyperbolic distance, the points `λ'` far from `λ` are
+controlled by condition (ii), the near ones by condition (i), and the factor of `λ` itself gives
+`|z - λ|`.  See `blueprint/M10_BlaschkeLower.md`.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology
@@ -31,8 +36,7 @@ private theorem le_log_pseudoHyp_self {a z : ℂ} (ha : 1 < a.im) (hz : ‖z - a
   have hD : 0 < ‖z - conj a‖ :=
     norm_pos_iff.2 (OCS.sub_conj_ne_zero_of_im_pos hz0 (by linarith))
   have hconj : ‖a - conj a‖ = 2 * a.im := by
-    rw [sub_conj, norm_mul, Complex.norm_real, Complex.norm_I, mul_one,
-      Real.norm_of_nonneg (by linarith)]
+    rw [← dist_eq_norm, Complex.dist_self_conj, abs_of_pos (one_pos.trans ha)]
   have hle : ‖z - conj a‖ ≤ 3 * a.im := by
     have := norm_sub_le_norm_sub_add_norm_sub z a (conj a)
     linarith
@@ -80,8 +84,7 @@ private theorem neg_log_pseudoHyp_le_of_near {a w z : ℂ} (ha : 1 < a.im) (hz :
     rw [sub_im] at h1
     linarith
   have hconj : ‖w - conj w‖ = 2 * w.im := by
-    rw [sub_conj, norm_mul, Complex.norm_real, Complex.norm_I, mul_one,
-      Real.norm_of_nonneg (by linarith)]
+    rw [← dist_eq_norm, Complex.dist_self_conj, abs_of_pos hw]
   have hzw' : ‖z - w‖ ≤ 1 / 2 + (a.im + 1) / 2 := by
     have := norm_sub_le_norm_sub_add_norm_sub z a w
     linarith
@@ -157,6 +160,60 @@ theorem ConditionII.exists_sum_far_le (hup : ∀ w ∈ Λ, 1 < w.im) (hii : Cond
       rw [← Finset.mul_sum]
       linarith
 
+/-- The points other than `λ`: `∑ -log ρ(z, λ') ≤ (8 K + 5 C) (Im λ + 1)`, where `K` bounds the
+sum over the far points and `C` is the constant of condition (i). -/
+private theorem sum_neg_log_pseudoHyp_le (h : IsDiscreteSeq Λ) (hup : ∀ w ∈ Λ, 1 < w.im)
+    {K₁ C : ℝ}
+    (hfar : ∀ a ∈ Λ, ∀ s : Finset ℂ, (∀ w ∈ s, w ∈ Λ ∧ (a.im + 1) / 2 < ‖a - w‖) →
+      ∑ w ∈ s, w.im / ‖a - w‖ ^ 2 ≤ K₁)
+    (hN : ∀ w ∈ Λ, integratedCountingFun Λ w (|w.im| + 1) ≤ C * (|w.im| + 1))
+    {a z : ℂ} (ha : a ∈ Λ) (hz : ‖z - a‖ ≤ 1 / 2) (hzΛ : z ∉ Λ)
+    (hsep : ∀ w ∈ Λ, w ≠ a → ‖a - w‖ ≤ 2 * ‖z - w‖) {T : Finset ℂ}
+    (hT : ∀ w ∈ T, w ∈ Λ ∧ w ≠ a) :
+    ∑ w ∈ T, -Real.log (OCS.pseudoHyp z w) ≤ (8 * K₁ + 5 * C) * (a.im + 1) := by
+  have haim := hup a ha
+  have hup0 : ∀ w ∈ Λ, 0 < w.im := fun w hw ↦ one_pos.trans (hup w hw)
+  have hz' := abs_le.1 ((abs_im_le_norm (z - a)).trans hz)
+  rw [sub_im] at hz'
+  have hzpos : 0 < z.im := by linarith [hz'.1]
+  rw [← Finset.sum_filter_add_sum_filter_not T fun w ↦ (a.im + 1) / 2 < ‖a - w‖, add_mul]
+  gcongr ?_ + ?_
+  · have hF := hfar a ha (T.filter fun w ↦ (a.im + 1) / 2 < ‖a - w‖) fun w hw ↦ by
+      rw [Finset.mem_filter] at hw
+      exact ⟨(hT w hw.1).1, hw.2⟩
+    calc ∑ w ∈ T with (a.im + 1) / 2 < ‖a - w‖, -Real.log (OCS.pseudoHyp z w)
+        ≤ ∑ w ∈ T with (a.im + 1) / 2 < ‖a - w‖,
+            8 * (a.im + 1) * (w.im / ‖a - w‖ ^ 2) := by
+          refine Finset.sum_le_sum fun w hw ↦ ?_
+          rw [Finset.mem_filter] at hw
+          obtain ⟨hwΛ, hwa⟩ := hT w hw.1
+          exact neg_log_pseudoHyp_le_of_far hzpos (hup0 w hwΛ)
+            (ne_of_mem_of_not_mem hwΛ hzΛ).symm (by linarith [(abs_le.1
+              ((abs_im_le_norm (z - a)).trans hz)).2, sub_im z a])
+            (lt_trans (by linarith) hw.2) (hsep w hwΛ hwa)
+      _ ≤ 8 * K₁ * (a.im + 1) := by
+          rw [← Finset.mul_sum, mul_right_comm]
+          exact mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hF (by norm_num)) (by linarith)
+  · have hr : 1 ≤ a.im + 1 := by linarith
+    have hnear : ∀ w ∈ T.filter (fun w ↦ ¬(a.im + 1) / 2 < ‖a - w‖),
+        w ∈ Λ ∧ w ≠ a ∧ ‖a - w‖ ≤ a.im + 1 := fun w hw ↦ by
+      rw [Finset.mem_filter, not_lt] at hw
+      exact ⟨(hT w hw.1).1, (hT w hw.1).2, by linarith⟩
+    have hS := sum_log_le_integratedCountingFun h ha hr hnear
+    have hNa := hN a ha
+    rw [abs_of_pos (hup0 a ha)] at hNa
+    calc ∑ w ∈ T with ¬(a.im + 1) / 2 < ‖a - w‖, -Real.log (OCS.pseudoHyp z w)
+        ≤ ∑ w ∈ T with ¬(a.im + 1) / 2 < ‖a - w‖, 5 * Real.log ((a.im + 1) / ‖a - w‖) := by
+          refine Finset.sum_le_sum fun w hw ↦ ?_
+          rw [Finset.mem_filter, not_lt] at hw
+          obtain ⟨hwΛ, hwa⟩ := hT w hw.1
+          exact neg_log_pseudoHyp_le_of_near haim hz hzpos (hup0 w hwΛ)
+            (ne_of_mem_of_not_mem hwΛ hzΛ).symm hwa.symm hw.2 (hsep w hwΛ hwa)
+      _ ≤ 5 * C * (a.im + 1) := by
+          rw [← Finset.mul_sum, mul_assoc]
+          exact mul_le_mul_of_nonneg_left (hS.trans hNa) (by norm_num)
+
 /-- **Lower bound of `B`** (p. 9): for `λ ∈ Λ` and `z` with `|z - λ| ≤ 1/2` and
 `|λ - λ'| ≤ 2 |z - λ'|` for the other points of `Λ`, `|B(z)| ≥ |z - λ| e^{-K Im λ}`. -/
 theorem exists_norm_blaschkeProd_ge (h : IsDiscreteSeq Λ) (hup : ∀ w ∈ Λ, 1 < w.im)
@@ -185,47 +242,9 @@ theorem exists_norm_blaschkeProd_ge (h : IsDiscreteSeq Λ) (hup : ∀ w ∈ Λ, 
   have hd : 0 < ‖z - a‖ := norm_pos_iff.2 (sub_ne_zero.2 hza)
   have hBpos : 0 < ‖OCS.blaschkeProd Λ z‖ :=
     norm_pos_iff.2 fun h0 ↦ hzΛ ((OCS.blaschkeProd_eq_zero_iff hup0 hB hzpos).1 h0)
-  -- The finite sums over the points other than `a`.
   have hrest : ∀ T : Finset ℂ, (∀ w ∈ T, w ∈ Λ ∧ w ≠ a) →
-      ∑ w ∈ T, -Real.log (OCS.pseudoHyp z w) ≤ (8 * K₁ + 5 * C) * (a.im + 1) := by
-    intro T hT
-    rw [← Finset.sum_filter_add_sum_filter_not T fun w ↦ (a.im + 1) / 2 < ‖a - w‖, add_mul]
-    gcongr ?_ + ?_
-    · have hF := hfar a ha (T.filter fun w ↦ (a.im + 1) / 2 < ‖a - w‖) fun w hw ↦ by
-        rw [Finset.mem_filter] at hw
-        exact ⟨(hT w hw.1).1, hw.2⟩
-      calc ∑ w ∈ T with (a.im + 1) / 2 < ‖a - w‖, -Real.log (OCS.pseudoHyp z w)
-          ≤ ∑ w ∈ T with (a.im + 1) / 2 < ‖a - w‖,
-              8 * (a.im + 1) * (w.im / ‖a - w‖ ^ 2) := by
-            refine Finset.sum_le_sum fun w hw ↦ ?_
-            rw [Finset.mem_filter] at hw
-            obtain ⟨hwΛ, hwa⟩ := hT w hw.1
-            exact neg_log_pseudoHyp_le_of_far hzpos (hup0 w hwΛ)
-              (ne_of_mem_of_not_mem hwΛ hzΛ).symm (by linarith [(abs_le.1
-                ((abs_im_le_norm (z - a)).trans hz)).2, sub_im z a])
-              (lt_trans (by linarith) hw.2) (hsep w hwΛ hwa)
-        _ ≤ 8 * K₁ * (a.im + 1) := by
-            rw [← Finset.mul_sum, mul_right_comm]
-            exact mul_le_mul_of_nonneg_right
-              (mul_le_mul_of_nonneg_left hF (by norm_num)) (by linarith)
-    · have hr : 1 ≤ a.im + 1 := by linarith
-      have hnear : ∀ w ∈ T.filter (fun w ↦ ¬(a.im + 1) / 2 < ‖a - w‖),
-          w ∈ Λ ∧ w ≠ a ∧ ‖a - w‖ ≤ a.im + 1 := fun w hw ↦ by
-        rw [Finset.mem_filter, not_lt] at hw
-        exact ⟨(hT w hw.1).1, (hT w hw.1).2, by linarith⟩
-      have hS := sum_log_le_integratedCountingFun h ha hr hnear
-      have hNa := hN a ha
-      rw [abs_of_pos (hup0 a ha)] at hNa
-      calc ∑ w ∈ T with ¬(a.im + 1) / 2 < ‖a - w‖, -Real.log (OCS.pseudoHyp z w)
-          ≤ ∑ w ∈ T with ¬(a.im + 1) / 2 < ‖a - w‖, 5 * Real.log ((a.im + 1) / ‖a - w‖) := by
-            refine Finset.sum_le_sum fun w hw ↦ ?_
-            rw [Finset.mem_filter, not_lt] at hw
-            obtain ⟨hwΛ, hwa⟩ := hT w hw.1
-            exact neg_log_pseudoHyp_le_of_near haim hz hzpos (hup0 w hwΛ)
-              (ne_of_mem_of_not_mem hwΛ hzΛ).symm hwa.symm hw.2 (hsep w hwΛ hwa)
-        _ ≤ 5 * C * (a.im + 1) := by
-            rw [← Finset.mul_sum, mul_assoc]
-            exact mul_le_mul_of_nonneg_left (hS.trans hNa) (by norm_num)
+      ∑ w ∈ T, -Real.log (OCS.pseudoHyp z w) ≤ (8 * K₁ + 5 * C) * (a.im + 1) :=
+    fun T hT ↦ sum_neg_log_pseudoHyp_le h hup hfar hN ha hz hzΛ hsep hT
   -- The factor of `a` itself.
   have hself : Real.log ‖z - a‖ - 3 * a.im ≤ Real.log (OCS.pseudoHyp z a) :=
     le_log_pseudoHyp_self haim hz hzpos hza

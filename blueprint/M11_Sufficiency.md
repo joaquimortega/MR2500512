@@ -56,3 +56,7 @@ The paper writes `Λ₀ = Λ ∩ {|Im z| < 1}` and loses the points with `|Im λ
 
 **`theoremB`.** (⇒) Theorem A and M07. (⇐) `Λ₊, Λ₀, Λ₋` satisfy (i) and (ii) (`mono`). `Λ₊` and `Λ₀` are interpolating by the two lemmas; `-Λ₋ ⊆ {Im z > 1}` satisfies the conditions too (`neg`), so it is interpolating, and so is `Λ₋`
 (`IsInterpolation.neg`). `Λ` is weakly separated (`ConditionI.isWeaklySeparated`), so Theorem 2, applied twice, gives the result.
+
+## Implementation notes
+* Uniform separation of the sequence in the strip (private `exists_separation`) is not proved again from condition (i): it follows from
+  `ConditionI.isWeaklySeparated` (M06), since `|Im a| ≤ 1`. So `δ = c e^{-α}`, not `e^{-2C}`.

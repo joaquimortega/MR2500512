@@ -1,16 +1,16 @@
 # M07 — Theorem B, necessity
-File `BernsteinAlgebra/Necessity.lean`. Depends on: M02, M06, M03 (only `TheoremA.lean` for names); vendored `OrtegaCerdaSeip/Products/Blaschke.lean`. Paper: p. 8, §3.1.
+File `BernsteinAlgebra/Necessity.lean`. Depends on: M02, M06; vendored `OrtegaCerdaSeip/Products/Blaschke.lean`. Paper: p. 8, §3.1.
 
 ## Statements
 ```lean
 variable {Λ : Set ℂ}
 
 /-- **Jensen's inequality** in a disc: if `f` is entire, `f(a) = 1`, `|f| ≤ K` on the closed disc
-`D(a, r)` and `f` vanishes on the finite set `s ⊆ D(a, r) ∖ {a}`, then
+`D(a, r)` and `f` vanishes on the finite set `s`, then
 `∑_{w ∈ s} log (r / |a - w|) ≤ log K`. -/
 theorem sum_log_le_of_jensen {f : ℂ → ℂ} (hf : Differentiable ℂ f) {a : ℂ} (ha : f a = 1) {r K : ℝ}
     (hr : 0 < r) (hK : ∀ z ∈ closedBall a r, ‖f z‖ ≤ K) {s : Finset ℂ}
-    (hs : ∀ w ∈ s, f w = 0 ∧ ‖a - w‖ ≤ r) :
+    (hs : ∀ w ∈ s, f w = 0) :
     ∑ w ∈ s, Real.log (r / ‖a - w‖) ≤ Real.log K
 
 /-- Necessity of condition (i). -/
@@ -75,10 +75,11 @@ Total: `4K + 1`.
 
 ## Implementation notes
 * `sum_log_le_of_jensen`: the direct route, removing one zero at a time (private `norm_mul_prod_div_le`, `dslope` and the maximum principle).
-  SIMPLIFICATION: the points of `s` on the circle need not be dropped first. The hypothesis `‖a - w‖ ≤ r` in `hs` is not needed (a zero outside
-  the disc only contributes a negative term); the frozen statement keeps it.
+  The points of `s` on the circle need not be dropped first, and the hypothesis `‖a - w‖ ≤ r` of the statement above was removed
+  (a zero outside the disc only contributes a negative term).
+* `Necessity.lean` does not import `TheoremA.lean` (M03); `lemma1_i` comes from M02.
 * The estimate `4 Im λ ∑ Im w / |λ - conj w|² ≤ 2 K (Im λ + 1)` is the private `exists_sum_im_mul_div_le`, used by both `isBlaschkeSeq_upper`
   and `exists_sum_im_div_le`.
-* `isBlaschkeSeq_upper`: SIMPLIFICATION: one first shows that `∑ Im w / (1 + |w|²)` converges, via `|a - conj w|² ≤ 2 (1 + |a|²)(1 + |w|²)`;
+* `isBlaschkeSeq_upper`: one first shows that `∑ Im w / (1 + |w|²)` converges, via `|a - conj w|² ≤ 2 (1 + |a|²)(1 + |w|²)`;
   discreteness is only used for the finitely many `w` with `|w| < 1`.
-* `exists_sum_upper_le`: SIMPLIFICATION: the point `a` closest to `x` is taken in the finite set `s`, not in `Λ`; discreteness is not needed.
+* `exists_sum_upper_le`: the point `a` closest to `x` is taken in the finite set `s`, not in `Λ`; discreteness is not needed.
