@@ -267,7 +267,7 @@ run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
 
 section
 
-open MeasureTheory Metric Set Complex Filter Topology OCS
+open MeasureTheory Metric Set Complex Filter Topology
 
 open scoped ENNReal NNReal
 

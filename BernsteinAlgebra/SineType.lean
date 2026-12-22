@@ -16,32 +16,37 @@ are at distance at least `δ` from `Λ` (p. 6 and p. 7), with bounds that show h
 separation `δ`.
 -/
 
-open MeasureTheory Metric Set Complex Filter Topology OCS
+open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal
 
 @[expose] public noncomputable section
 
 namespace BernsteinAlgebra
 
+open OCS in
 private theorem perturbedGammaC_eq_range_pertPt (m δ : ℝ → ℝ) :
     perturbedGammaC m δ = range (pertPt m δ) := by
   simp only [perturbedGammaC, multGamma, ← range_comp]
   rfl
 
+open OCS in
 private theorem isMultWeight_one : IsMultWeight (fun _ : ℝ ↦ (1 : ℝ)) 1 1 :=
   ⟨measurable_const, one_pos, fun _ ↦ le_rfl, fun _ ↦ le_rfl⟩
 
+open OCS in
 private theorem multPt_one (j : ℤ) : multPt (fun _ ↦ 1) j = j := by
   have : {x : ℝ | (j : ℝ) ≤ multPrim (fun _ ↦ 1) x} = Ici (j : ℝ) := by
     ext x; simp [multPrim]
   rw [multPt, this, csInf_Ici]
 
+open OCS in
 /-- For the weight `1` the zeros of the function of [OS99] are `j + 1/2`. -/
 private theorem multBary_one (j : ℤ) : multBary (fun _ ↦ 1) j = j + 1 / 2 := by
   rw [multBary, multPt_one, multPt_one]
   simp only [mul_one, integral_id]
   push_cast; ring
 
+open OCS in
 /-- Uniform form of the estimate of the perturbed product: if the zeros `k ∈ ℤ` of `sin (π z)` are
 moved to `k + i η_k`, `|η_k| ≤ 1/2`, there is an entire function with these zeros and
 `c e^{π |Im z|} min(1, dist(z, zeros)) ≤ |F(z)| ≤ K e^{π |Im z|}`, where `c` and `K` do not
