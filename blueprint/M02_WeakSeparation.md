@@ -82,3 +82,5 @@ the paper does not say it (NOTEBOOK).
   misprint for `C|Im z|`.
 * NOTEBOOK: the paper proves (d) ⇒ (a) of Theorem A using Lemma 1, which assumes (c); the step
   (d) ⇒ (c) (`HasGeneratingFunction.hasPeakFunctions`) is not mentioned there.
+* `IsWeaklySeparated.isDiscreteSeq` uses `AnalysisToolkit.IsSeparatedFor.finite_inter`: the points
+  of `Λ` in a closed disc are uniformly separated.

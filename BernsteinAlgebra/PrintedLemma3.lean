@@ -8,11 +8,15 @@ module
 public import BernsteinAlgebra.Example
 
 /-!
-# M13 — The sign of the exponent in Lemma 3
+# The sign of the exponent in Lemma 3
 
-See `blueprint/M05_Union.md`.  Lemma 3 (ii) is printed (p. 6) with the same constant `C` in the two
-exponents, `sup_z |f(z)| e^{-C |Im z|} ≤ B e^{-C |Im z₀|} / d(z₀, Λ)`.  This is false also with
-`min(1, d(z₀, Λ))`.  The counterexample is a part of the example of p. 4.
+Lemma 3 (ii) of Massaneda and Ortega-Cerdà, *Interpolation sequences for the Bernstein algebra*, is
+printed (p. 6) with the same constant `C` in the two exponents,
+`sup_z |f(z)| e^{-C |Im z|} ≤ B e^{-C |Im z₀|} / d(z₀, Λ)`. This is false also with
+`min(1, d(z₀, Λ))` (`lemma3_printed_sign_false`): for `Λ = {2^k i}`, a part of the example of
+p. 4, and `z₀ = 2^k i + 1`, Schwarz's lemma applied to `f(z) e^{i C (z - 2^k i)}` gives `2^k ≤ B`.
+
+See `blueprint/M05_Union.md`.
 -/
 
 open Metric Set Complex
@@ -21,7 +25,8 @@ open Metric Set Complex
 
 namespace BernsteinAlgebra
 
-/-- The core of the refutation of the printed sign (Schwarz's lemma). -/
+/-- If an entire `f` vanishes at `i y`, is `1` at `i y + 1` and satisfies the printed bound with
+`z₀` at height `y > 1`, then `y ≤ B` (Schwarz's lemma). -/
 private theorem sign_bound {f : ℂ → ℂ} (hf : Differentiable ℂ f) {B C y : ℝ} (hy : 1 < y)
     (h0 : f (y * I) = 0) (h1 : f (y * I + 1) = 1)
     (h : ∀ z : ℂ, ‖f z‖ * Real.exp (-C * |z.im|) ≤ B * Real.exp (-C * y)) : y ≤ B := by
@@ -30,13 +35,16 @@ private theorem sign_bound {f : ℂ → ℂ} (hf : Differentiable ℂ f) {B C y 
   have hgn : ∀ z : ℂ, ‖g z‖ = ‖f z‖ * Real.exp (-C * z.im) * Real.exp (C * y) := by
     intro z
     simp only [hgdef, norm_mul, Complex.norm_exp, mul_assoc, ← Real.exp_add]
-    congr 2; simp; ring
+    congr 2
+    simp only [mul_re, mul_im, I_re, I_im, ofReal_re, ofReal_im, sub_re, sub_im]
+    ring
   have hB : ∀ z ∈ ball ((y : ℂ) * I) y, ‖g z‖ ≤ B := by
     intro z hz
     have him : 0 < z.im := by
       rw [mem_ball, dist_eq_norm] at hz
       have := (Complex.abs_im_le_norm _).trans_lt hz
-      simp at this; linarith [(abs_lt.mp this).1]
+      rw [sub_im, im_ofReal_mul, I_im, mul_one] at this
+      linarith [(abs_lt.mp this).1]
     have := h z
     rw [abs_of_pos him] at this
     rw [hgn]

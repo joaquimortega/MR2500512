@@ -6,18 +6,26 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import BernsteinAlgebra.Basic
+public import AnalysisToolkit.Sequences.Separated
 
 /-!
-# M02 — Lemma 1: weak separation
+# Lemma 1: weak separation
 
-See `blueprint/M02_WeakSeparation.md`.  Peak functions force weak separation (Lemma 1 (i)), and the
-sums `∑ e^{-C |Im λ|} / (1 + |z - λ|^β)` over a weakly separated sequence are bounded
-(Lemma 1 (ii)), p. 4.  The step (d) ⇒ (c) of Theorem A, which the paper needs in (d) ⇒ (a), is also
-here.
+Lemma 1 (p. 4 of Massaneda and Ortega-Cerdà, *Interpolation sequences for the Bernstein algebra*)
+and the facts on weakly separated and discrete sequences that go with it.
+
+* `lemma1_i`: peak functions force weak separation, by Cauchy's estimate and the mean value
+  inequality.
+* `lemma1_ii`: for a weakly separated sequence the sums `∑ e^{-C |Im λ|} / (1 + |z - λ|^β)`,
+  `β > 2`, are bounded. Each term is compared with an integral over a disc around `λ`.
+* `HasGeneratingFunction.hasPeakFunctions`: (d) implies (c) in Theorem A, which the paper uses
+  in (d) ⇒ (a); the peak functions are `F(z) / (F'(λ) (z - λ))`.
+
+See `blueprint/M02_WeakSeparation.md`.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology
-open scoped ENNReal NNReal ComplexConjugate Pointwise
+open scoped ENNReal NNReal
 
 @[expose] public noncomputable section
 
@@ -25,6 +33,7 @@ namespace BernsteinAlgebra
 
 variable {Λ : Set ℂ}
 
+/-- A discrete sequence has finitely many points in each closed disc. -/
 theorem IsDiscreteSeq.finite_inter_closedBall (h : IsDiscreteSeq Λ) (z : ℂ) (r : ℝ) :
     (Λ ∩ closedBall z r).Finite := by
   refine (h (‖z‖ + r)).subset fun w hw ↦ ⟨hw.1, ?_⟩
@@ -33,15 +42,17 @@ theorem IsDiscreteSeq.finite_inter_closedBall (h : IsDiscreteSeq Λ) (z : ℂ) (
   rw [mem_closedBall_zero_iff]
   linarith
 
+/-- A discrete sequence is countable. -/
 theorem IsDiscreteSeq.countable (h : IsDiscreteSeq Λ) : Λ.Countable := by
   have : Λ ⊆ ⋃ n : ℕ, Λ ∩ closedBall (0 : ℂ) n := fun w hw ↦ by
     obtain ⟨n, hn⟩ := exists_nat_ge ‖w‖
     exact mem_iUnion.2 ⟨n, hw, mem_closedBall_zero_iff.2 hn⟩
   exact (countable_iUnion fun n : ℕ ↦ (h n).countable).mono this
 
+/-- A subset of a discrete sequence is discrete. -/
 theorem IsDiscreteSeq.mono {Λ' : Set ℂ} (h : IsDiscreteSeq Λ) (hΛ : Λ' ⊆ Λ) :
-    IsDiscreteSeq Λ' := by
-  exact fun r ↦ (h r).subset (inter_subset_inter_left _ hΛ)
+    IsDiscreteSeq Λ' :=
+  fun r ↦ (h r).subset (inter_subset_inter_left _ hΛ)
 
 /-- A discrete sequence is a closed set. -/
 theorem IsDiscreteSeq.isClosed (h : IsDiscreteSeq Λ) : IsClosed Λ := by
@@ -69,6 +80,7 @@ theorem isWeaklySeparated_iff :
     rw [norm_sub_rev x w'] at h3
     linarith
 
+/-- A subset of a weakly separated sequence is weakly separated. -/
 theorem IsWeaklySeparated.mono {Λ' : Set ℂ} (h : IsWeaklySeparated Λ) (hΛ : Λ' ⊆ Λ) :
     IsWeaklySeparated Λ' := by
   obtain ⟨α, ε, hα, hε, h⟩ := h
@@ -78,26 +90,15 @@ theorem IsWeaklySeparated.mono {Λ' : Set ℂ} (h : IsWeaklySeparated Λ) (hΛ :
 theorem IsWeaklySeparated.isDiscreteSeq (h : IsWeaklySeparated Λ) : IsDiscreteSeq Λ := by
   obtain ⟨α, c, hα, hc, h⟩ := isWeaklySeparated_iff.1 h
   intro r
-  set ρ := c * Real.exp (-α * r) with hρ
-  have hρ0 : 0 < ρ := by positivity
-  obtain ⟨t, -, ht, hcov⟩ :=
-    finite_cover_balls_of_compact (isCompact_closedBall (0 : ℂ) r) (half_pos hρ0)
-  refine (ht.biUnion (t := fun x ↦ Λ ∩ closedBall (0 : ℂ) r ∩ ball x (ρ / 2))
-    fun x _ ↦ Set.Subsingleton.finite ?_).subset fun w hw ↦ ?_
-  · rintro w ⟨⟨hw, hwr⟩, hwx⟩ w' ⟨⟨hw', -⟩, hwx'⟩
-    by_contra hne
-    have h1 := h w hw w' hw' (Ne.symm hne)
-    have h2 : ρ ≤ c * Real.exp (-α * |w.im|) := by
-      have h3 : |w.im| ≤ r := (abs_im_le_norm w).trans (mem_closedBall_zero_iff.1 hwr)
-      rw [hρ]
-      refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) hc.le
-      exact mul_le_mul_of_nonpos_left h3 (neg_nonpos.2 hα.le)
-    rw [mem_ball, dist_eq_norm] at hwx hwx'
-    have h4 := norm_sub_le_norm_sub_add_norm_sub w x w'
-    rw [norm_sub_rev x w'] at h4
-    linarith
-  · obtain ⟨x, hx, hwx⟩ := mem_iUnion₂.1 (hcov hw.2)
-    exact mem_iUnion₂.2 ⟨x, hx, hw, hwx⟩
+  have hsep : AnalysisToolkit.IsSeparatedFor dist (Λ ∩ closedBall (0 : ℂ) r) := by
+    refine ⟨c * Real.exp (-α * r), by positivity, fun w hw w' hw' hne ↦ ?_⟩
+    rw [dist_eq_norm]
+    refine le_trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) hc.le)
+      (h w hw.1 w' hw'.1 hne.symm)
+    exact mul_le_mul_of_nonpos_left
+      ((abs_im_le_norm w).trans (mem_closedBall_zero_iff.1 hw.2)) (neg_nonpos.2 hα.le)
+  simpa only [inter_assoc, inter_self]
+    using hsep.finite_inter (isCompact_closedBall (0 : ℂ) r).totallyBounded
 
 /-- **Lemma 1 (i)** (p. 4): condition (c) of Theorem A implies weak separation. -/
 theorem lemma1_i (h : HasPeakFunctions Λ) : IsWeaklySeparated Λ := by
@@ -113,19 +114,14 @@ theorem lemma1_i (h : HasPeakFunctions Λ) : IsWeaklySeparated Λ := by
   have hderiv : ∀ x ∈ closedBall w 1, ‖deriv f x‖ ≤ M := fun x hx ↦ by
     have := Complex.norm_deriv_le_of_forall_mem_sphere_norm_le (f := f) (c := x) (R := 1) (C := M)
       one_pos hf.1.diffContOnCl fun y hy ↦ by
-        have h1 : |y.im| ≤ |w.im| + 2 := by
-          have h2 : ‖y - w‖ ≤ 2 := by
-            have := norm_sub_le_norm_sub_add_norm_sub y x w
-            rw [mem_sphere_iff_norm] at hy
-            rw [mem_closedBall_iff_norm] at hx
-            linarith
-          have h3 := (abs_im_le_norm (y - w)).trans h2
-          rw [sub_im] at h3
-          linarith [abs_sub_abs_le_abs_sub y.im w.im]
-        have h4 := hfb y
-        rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _)] at h4
-        refine h4.trans ?_
+        have h1 : ‖y - w‖ ≤ 2 := by
+          have := norm_sub_le_norm_sub_add_norm_sub y x w
+          rw [mem_sphere_iff_norm] at hy
+          rw [mem_closedBall_iff_norm] at hx
+          linarith
+        refine (mul_exp_neg_mul_le_iff.1 (hfb y)).trans ?_
         rw [hM]
+        have := abs_im_le_add_of_norm_sub_le h1
         gcongr
     rwa [div_one] at this
   have hmv := (convex_closedBall w 1).norm_image_sub_le_of_norm_deriv_le (f := f) (C := M)
@@ -218,9 +214,6 @@ theorem norm_dslope_le {F : ℂ → ℂ} (hF : Differentiable ℂ F) {K c : ℝ}
   have hK : 0 ≤ K := by
     have := (norm_nonneg _).trans (h 0)
     exact nonneg_of_mul_nonneg_left this (Real.exp_pos _)
-  have hd : Differentiable ℂ (dslope F a) := by
-    rw [← differentiableOn_univ]
-    exact (Complex.differentiableOn_dslope univ_mem).2 hF.differentiableOn
   have hfar : ∀ y : ℂ, 1 ≤ ‖y - a‖ → ‖dslope F a y‖ ≤ ‖F y‖ := fun y hy ↦ by
     have hne : y ≠ a := by
       rintro rfl
@@ -233,16 +226,15 @@ theorem norm_dslope_le {F : ℂ → ℂ} (hF : Differentiable ℂ F) {K c : ℝ}
     gcongr
     linarith
   refine Complex.norm_le_of_forall_mem_frontier_norm_le (U := ball a 1) isBounded_ball
-    hd.diffContOnCl (fun y hy ↦ ?_) (subset_closure (mem_ball_iff_norm.2 hz))
+    (differentiable_dslope hF a).diffContOnCl (fun y hy ↦ ?_) (subset_closure
+      (mem_ball_iff_norm.2 hz))
   rw [frontier_ball _ one_ne_zero, mem_sphere_iff_norm] at hy
   refine (hfar y hy.ge).trans ((h y).trans ?_)
   have h1 : ‖y - z‖ ≤ 2 := by
     have := norm_sub_le_norm_sub_add_norm_sub y a z
     rw [norm_sub_rev a z] at this
     linarith
-  have h2 := (abs_im_le_norm (y - z)).trans h1
-  rw [sub_im] at h2
-  have h3 : |y.im| ≤ 2 + |z.im| := by linarith [abs_sub_abs_le_abs_sub y.im z.im]
+  have h3 : |y.im| ≤ 2 + |z.im| := by linarith [abs_im_le_add_of_norm_sub_le h1]
   gcongr
   calc c * |y.im| ≤ c * (2 + |z.im|) := by gcongr
     _ = 2 * c + c * |z.im| := by ring
@@ -257,24 +249,20 @@ theorem HasGeneratingFunction.hasPeakFunctions (h : HasGeneratingFunction Λ) :
   have hder : deriv F w ≠ 0 := norm_pos_iff.1 (hlow.trans_le (hd w hw))
   have hinv : ‖(deriv F w)⁻¹‖ ≤ ε⁻¹ * Real.exp (C * |w.im|) := by
     rw [norm_inv]
-    refine (inv_anti₀ hlow (hd w hw)).trans_eq ?_
-    rw [mul_inv, neg_mul, Real.exp_neg, inv_inv]
+    exact inv_le_inv_mul_exp hε (hd w hw)
   have hbound : ∀ z : ℂ, ‖(deriv F w)⁻¹ * dslope F w z‖ ≤
       ε⁻¹ * K * Real.exp (2 * c) * Real.exp (C * |w.im|) * Real.exp (c * |z.im|) := fun z ↦ by
     rw [norm_mul]
     refine (mul_le_mul hinv (norm_dslope_le hF.1 hc.le h (h0 w hw) z) (norm_nonneg _)
       (by positivity)).trans_eq ?_
     ring
-  have hds : Differentiable ℂ (dslope F w) := by
-    rw [← differentiableOn_univ]
-    exact (Complex.differentiableOn_dslope univ_mem).2 hF.1.differentiableOn
   refine ⟨fun z ↦ (deriv F w)⁻¹ * dslope F w z,
-    memB_of_norm_le (hds.const_mul _) hbound, ?_, fun w' hw' hne ↦ ?_, fun z ↦ ?_⟩
+    memB_of_norm_le ((differentiable_dslope hF.1 w).const_mul _) hbound, ?_, fun w' hw' hne ↦
+      ?_, fun z ↦ ?_⟩
   · simp only [dslope_same]
     exact inv_mul_cancel₀ hder
   · simp only [dslope_of_ne _ hne, slope_def_field, h0 w' hw', h0 w hw, sub_zero, zero_div,
       mul_zero]
-  · rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _)]
-    exact hbound z
+  · exact mul_exp_neg_mul_le_iff.2 (hbound z)
 
 end BernsteinAlgebra

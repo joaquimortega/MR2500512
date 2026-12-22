@@ -9,25 +9,27 @@ public import BernsteinAlgebra.WeakSeparation
 public import OrtegaCerdaSeip.Bernstein.NormalFamily
 
 /-!
-# M03 — Theorem A
+# Theorem A
 
-See `blueprint/M03_TheoremA.md`.  Proof of Theorem A (pp. 3, 5, 6) and the stability of the
-interpolation (p. 2).
+Theorem A (pp. 3, 5 and 6 of Massaneda and Ortega-Cerdà, *Interpolation sequences for the
+Bernstein algebra*): interpolation, free interpolation, existence of peak functions and existence
+of a generating function are equivalent (`theoremA`), and the interpolation is stable
+(`stable_interpolation`, p. 2).
 
-## Implementation notes
+* (a) ⇒ (b) is `IsInterpolation.isFreeInterpolation`.
+* (b) ⇒ (c): Baire's theorem in `ℓ^∞(Λ)`, applied to the traces of the entire functions with
+  `|g(z)| ≤ n e^{n |Im z|}`; these sets are closed by Montel's theorem.
+* (c) ⇒ (d): `F = ∑ w_λ f_λ² sin(· - λ)`, with the decay factors `w_λ` (`decayFactor`).
+* (d) ⇒ (a): `f = ∑ v_λ w_λ F / (F'(λ) (· - λ))`. The constants are explicit, and this gives the
+  stability without the open mapping theorem of the paper.
 
-* The convergence of the two interpolation series, (c) ⇒ (d) and (d) ⇒ (a), is the single private
-  lemma `interpolation_series` (Lemma 1 (ii) with `β = 3`).
-* NOTEBOOK: in (b) ⇒ (c) the paper does not mention that the sets to which Baire's theorem is
-  applied must be closed; this follows from Montel's theorem.  The difference of two interpolating
-  functions replaces the paper's appeal to `0 ∈ S_n`.
-* NOTEBOOK: the paper leaves the sign `σ_λ` undefined for `Im λ = 0`; `decayFactor` takes `-1`.
-* The stability of the interpolation follows from the explicit formula of (d) ⇒ (a), not from the
-  open mapping theorem used in the paper.
+Both series converge by Lemma 1 (ii) with `β = 3` (`interpolation_series`).
+
+See `blueprint/M03_TheoremA.md`.
 -/
 
-open MeasureTheory Metric Set Complex Filter Topology
-open scoped ENNReal NNReal ComplexConjugate Pointwise
+open Metric Set Complex Filter Topology
+open scoped ENNReal NNReal
 
 @[expose] public noncomputable section
 
@@ -40,36 +42,45 @@ variable {Λ : Set ℂ}
 def decayFactor (M : ℝ) (a z : ℂ) : ℂ :=
   csinc (z - a) ^ 3 * Complex.exp (I * (if a.im < 0 then 1 else -1) * M * (z - a))
 
+/-- The decay factor `w_λ` is `1` at `λ`. -/
 theorem decayFactor_self (M : ℝ) (a : ℂ) : decayFactor M a a = 1 := by
   simp [decayFactor, csinc_zero]
 
-theorem differentiable_decayFactor (M : ℝ) (a : ℂ) : Differentiable ℂ (decayFactor M a) := by
-  exact ((differentiable_csinc.comp (differentiable_id.sub_const a)).pow 3).mul
+/-- The decay factor `w_λ` is entire. -/
+theorem differentiable_decayFactor (M : ℝ) (a : ℂ) : Differentiable ℂ (decayFactor M a) :=
+  ((differentiable_csinc.comp (differentiable_id.sub_const a)).pow 3).mul
     (((differentiable_id.sub_const a).const_mul _).cexp)
+
+/-- `|e^{i σ M (z - a)}| ≤ e^{M |Im z| - M |Im a|}` for `M ≥ 0`, where `σ = 1` if `Im a < 0` and
+`σ = -1` otherwise. -/
+theorem norm_exp_signed_le {M : ℝ} (hM : 0 ≤ M) (a z : ℂ) :
+    ‖Complex.exp (I * (if a.im < 0 then 1 else -1) * M * (z - a))‖ ≤
+      Real.exp (M * |z.im| - M * |a.im|) := by
+  rw [Complex.norm_exp, Real.exp_le_exp]
+  split_ifs with h
+  · have hre : (I * 1 * (M : ℂ) * (z - a)).re = -(M * z.im) + M * a.im := by
+      simp only [mul_re, mul_im, I_re, I_im, ofReal_re, ofReal_im, sub_re, sub_im, one_re, one_im]
+      ring
+    rw [hre, abs_of_neg h]
+    nlinarith [mul_le_mul_of_nonneg_left (neg_le_abs z.im) hM]
+  · have hre : (I * (-1) * (M : ℂ) * (z - a)).re = M * z.im - M * a.im := by
+      simp only [mul_re, mul_im, I_re, I_im, ofReal_re, ofReal_im, sub_re, sub_im, one_re, one_im,
+        neg_re, neg_im]
+      ring
+    rw [hre, abs_of_nonneg (not_lt.1 h)]
+    nlinarith [mul_le_mul_of_nonneg_left (le_abs_self z.im) hM]
 
 /-- `|w_λ(z)| ≤ 2 e^{(M+3) |Im z|} e^{-(M-3) |Im λ|} / (1 + |z - λ|³)` (p. 5). -/
 theorem norm_decayFactor_le {M : ℝ} (hM : 0 ≤ M) (a z : ℂ) :
     ‖decayFactor M a z‖ ≤ 2 * Real.exp ((M + 3) * |z.im|) * Real.exp (-(M - 3) * |a.im|) /
       (1 + ‖z - a‖ ^ 3) := by
-  have hexp : ‖Complex.exp (I * (if a.im < 0 then 1 else -1) * M * (z - a))‖ ≤
-      Real.exp (M * |z.im| - M * |a.im|) := by
-    rw [Complex.norm_exp, Real.exp_le_exp]
-    split_ifs with h
-    · have hre : (I * 1 * (M : ℂ) * (z - a)).re = -(M * z.im) + M * a.im := by
-        simp [mul_re, mul_im]; ring
-      rw [hre, abs_of_neg h]
-      nlinarith [mul_le_mul_of_nonneg_left (neg_le_abs z.im) hM]
-    · have hre : (I * (-1) * (M : ℂ) * (z - a)).re = M * z.im - M * a.im := by
-        simp [mul_re, mul_im]; ring
-      rw [hre, abs_of_nonneg (not_lt.1 h)]
-      nlinarith [mul_le_mul_of_nonneg_left (le_abs_self z.im) hM]
   have him : |(z - a).im| ≤ |z.im| + |a.im| := by rw [sub_im]; exact abs_sub _ _
   have hs : ‖csinc (z - a)‖ ^ 3 ≤
       2 * Real.exp (3 * (|z.im| + |a.im|)) / (1 + ‖z - a‖ ^ 3) := by
     refine (norm_csinc_pow_three_le _).trans ?_
     gcongr
   rw [decayFactor, norm_mul, norm_pow]
-  refine (mul_le_mul hs hexp (norm_nonneg _) (by positivity)).trans_eq ?_
+  refine (mul_le_mul hs (norm_exp_signed_le hM a z) (norm_nonneg _) (by positivity)).trans_eq ?_
   rw [div_mul_eq_mul_div, mul_assoc, mul_assoc, ← Real.exp_add, ← Real.exp_add]
   congr 3
   ring
@@ -117,8 +128,8 @@ private theorem interpolation_series {C D s : ℝ} {K : ℝ≥0}
     have h3 : 1 + ‖(w : ℂ)‖ ^ 3 ≤ 4 * (1 + R ^ 3) * (1 + ‖y - w‖ ^ 3) := by
       have ha := norm_nonneg (y - (w : ℂ))
       have h4 := pow_le_pow_left₀ (norm_nonneg (w : ℂ)) h2 3
-      have h5 := add_pow_le ha hR 3
-      norm_num at h5
+      have h5 : (‖y - w‖ + R) ^ 3 ≤ 4 * (‖y - w‖ ^ 3 + R ^ 3) :=
+        (add_pow_le ha hR 3).trans_eq (by norm_num)
       nlinarith [pow_nonneg ha 3, pow_nonneg hR 3,
         mul_nonneg (pow_nonneg ha 3) (pow_nonneg hR 3)]
     have h6 : e w / (1 + ‖y - w‖ ^ 3) ≤
@@ -145,56 +156,62 @@ private theorem interpolation_series {C D s : ℝ} {K : ℝ≥0}
     exact hasSum_deriv_of_summable_norm hu (fun w ↦ (ht w).differentiableOn) isOpen_ball hle'
       (hz z)
 
+/-- The sets of Baire's argument: the `v ∈ ℓ^∞(Λ)` which are the trace of an entire function `g`
+with `|g(z)| ≤ n e^{n |Im z|}`. -/
+private def boundedTraces (Λ : Set ℂ) (n : ℕ) : Set (lp (fun _ : Λ ↦ ℂ) ∞) :=
+  {v | ∃ g : ℂ → ℂ, Differentiable ℂ g ∧ (∀ w : Λ, g w = v w) ∧
+    ∀ z : ℂ, ‖g z‖ ≤ n * Real.exp (n * |z.im|)}
+
+/-- Under free interpolation the sets `boundedTraces Λ n` cover `ℓ^∞(Λ)`. -/
+private lemma iUnion_boundedTraces (h : IsFreeInterpolation Λ) :
+    ⋃ n, boundedTraces Λ n = univ := by
+  refine eq_univ_of_forall fun v ↦ mem_iUnion.2 ?_
+  have hext : ∀ w : Λ, Function.extend Subtype.val (fun w ↦ v w) 0 (w : ℂ) = v w := fun w ↦
+    Subtype.val_injective.extend_apply _ _ w
+  obtain ⟨g, hg, hgv⟩ := isFreeInterpolation_iff.1 h
+    (Function.extend Subtype.val (fun w ↦ v w) 0)
+    ⟨‖v‖, fun w hw ↦ by
+      rw [hext ⟨w, hw⟩]; exact lp.norm_apply_le_norm ENNReal.top_ne_zero v _⟩
+  obtain ⟨K, c, -, -, hb⟩ := hg.exists_norm_le
+  obtain ⟨n, hn⟩ := exists_nat_ge (max K c)
+  refine ⟨n, g, hg.1, fun w ↦ (hgv w w.property).trans (hext w), fun z ↦ (hb z).trans ?_⟩
+  have h1 : K ≤ n := (le_max_left _ _).trans hn
+  have h2 : c ≤ n := (le_max_right _ _).trans hn
+  gcongr
+
+/-- The sets `boundedTraces Λ n` are closed (Montel's theorem). -/
+private lemma isClosed_boundedTraces (Λ : Set ℂ) (n : ℕ) : IsClosed (boundedTraces Λ n) := by
+  refine IsSeqClosed.isClosed fun v v₀ hv hlim ↦ ?_
+  choose g hgd hgv hgb using hv
+  obtain ⟨𝒰, h𝒰⟩ := Ultrafilter.exists_le (atTop : Filter ℕ)
+  have hcont : Continuous fun z : ℂ ↦ (n : ℝ) * Real.exp (n * |z.im|) := by fun_prop
+  obtain ⟨H, hHd, hHb, hT⟩ := OCS.exists_tendstoLocallyUniformlyOn_of_ultrafilter 𝒰
+    isOpen_univ (fun k ↦ (hgd k).differentiableOn) hcont.continuousOn (fun k z _ ↦ hgb k z)
+  refine ⟨H, differentiableOn_univ.1 hHd, fun w ↦ ?_, fun z ↦ hHb z (mem_univ z)⟩
+  have h1 : Tendsto (fun k ↦ v k w) (𝒰 : Filter ℕ) (𝓝 (v₀ w)) := by
+    refine tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _)
+      (fun k ↦ ?_) ((tendsto_iff_norm_sub_tendsto_zero.1 hlim).mono_left h𝒰))
+    simpa using lp.norm_apply_le_norm ENNReal.top_ne_zero (v k - v₀) w
+  have h2 : Tendsto (fun k ↦ v k w) (𝒰 : Filter ℕ) (𝓝 (H w)) :=
+    (hT.tendsto_at (mem_univ (w : ℂ))).congr fun k ↦ hgv k w
+  exact tendsto_nhds_unique h2 h1
+
 /-- (b) implies (c) in Theorem A (Baire's theorem and normal families). -/
 theorem IsFreeInterpolation.hasPeakFunctions (h : IsFreeInterpolation Λ) :
     HasPeakFunctions Λ := by
-  classical
-  let E := lp (fun _ : Λ ↦ ℂ) ∞
-  set S : ℕ → Set E := fun n ↦ {v : E | ∃ g : ℂ → ℂ, Differentiable ℂ g ∧
-    (∀ w : Λ, g w = v w) ∧ ∀ z : ℂ, ‖g z‖ ≤ n * Real.exp (n * |z.im|)}
-  have happ : ∀ (v : E) (w : Λ), ‖v w‖ ≤ ‖v‖ := fun v w ↦
-    lp.norm_apply_le_norm ENNReal.top_ne_zero v w
-  have hcover : ⋃ n, S n = univ := by
-    refine eq_univ_of_forall fun v ↦ mem_iUnion.2 ?_
-    have hext : ∀ w : Λ, Function.extend Subtype.val (fun w ↦ v w) 0 (w : ℂ) = v w := fun w ↦
-      Subtype.val_injective.extend_apply _ _ w
-    obtain ⟨g, hg, hgv⟩ := isFreeInterpolation_iff.1 h
-      (Function.extend Subtype.val (fun w ↦ v w) 0)
-      ⟨‖v‖, fun w hw ↦ by rw [hext ⟨w, hw⟩]; exact happ v _⟩
-    obtain ⟨K, c, -, -, hb⟩ := hg.exists_norm_le
-    obtain ⟨n, hn⟩ := exists_nat_ge (max K c)
-    refine ⟨n, g, hg.1, fun w ↦ (hgv w w.property).trans (hext w), fun z ↦ (hb z).trans ?_⟩
-    have h1 : K ≤ n := (le_max_left _ _).trans hn
-    have h2 : c ≤ n := (le_max_right _ _).trans hn
-    gcongr
-  have hclosed : ∀ n, IsClosed (S n) := by
-    intro n
-    refine IsSeqClosed.isClosed fun v v₀ hv hlim ↦ ?_
-    choose g hgd hgv hgb using hv
-    obtain ⟨𝒰, h𝒰⟩ := Ultrafilter.exists_le (atTop : Filter ℕ)
-    have hcont : Continuous fun z : ℂ ↦ (n : ℝ) * Real.exp (n * |z.im|) := by fun_prop
-    obtain ⟨H, hHd, hHb, hT⟩ := OCS.exists_tendstoLocallyUniformlyOn_of_ultrafilter 𝒰
-      isOpen_univ (fun k ↦ (hgd k).differentiableOn) hcont.continuousOn (fun k z _ ↦ hgb k z)
-    refine ⟨H, differentiableOn_univ.1 hHd, fun w ↦ ?_, fun z ↦ hHb z (mem_univ z)⟩
-    have h1 : Tendsto (fun k ↦ v k w) (𝒰 : Filter ℕ) (𝓝 (v₀ w)) := by
-      refine tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _)
-        (fun k ↦ ?_) ((tendsto_iff_norm_sub_tendsto_zero.1 hlim).mono_left h𝒰))
-      simpa using happ (v k - v₀) w
-    have h2 : Tendsto (fun k ↦ v k w) (𝒰 : Filter ℕ) (𝓝 (H w)) :=
-      (hT.tendsto_at (mem_univ (w : ℂ))).congr fun k ↦ hgv k w
-    exact tendsto_nhds_unique h2 h1
-  obtain ⟨n, v₀, hv₀⟩ := nonempty_interior_of_iUnion_of_closed hclosed hcover
+  obtain ⟨n, v₀, hv₀⟩ := nonempty_interior_of_iUnion_of_closed
+    (isClosed_boundedTraces Λ) (iUnion_boundedTraces h)
   obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.1 isOpen_interior v₀ hv₀
-  replace hball : ball v₀ r ⊆ S n := hball.trans interior_subset
+  replace hball : ball v₀ r ⊆ boundedTraces Λ n := hball.trans interior_subset
   refine ⟨4 * n / r + 1, 1, n + 1, by positivity, one_pos, by positivity, fun w hw ↦ ?_⟩
-  set δ : E := lp.single ∞ (⟨w, hw⟩ : Λ) ((r / 2 : ℝ) : ℂ) with hδ
+  set δ : lp (fun _ : Λ ↦ ℂ) ∞ := lp.single ∞ (⟨w, hw⟩ : Λ) ((r / 2 : ℝ) : ℂ) with hδ
   have hr2 : ‖((r / 2 : ℝ) : ℂ)‖ = r / 2 := by
     rw [norm_real, Real.norm_of_nonneg (by positivity)]
   have hδn : ‖δ‖ = r / 2 := by
     rw [hδ, lp.norm_single (by simp), hr2]
-  obtain ⟨g₁, hd₁, hv₁, hb₁⟩ : v₀ + δ ∈ S n := hball (by
+  obtain ⟨g₁, hd₁, hv₁, hb₁⟩ : v₀ + δ ∈ boundedTraces Λ n := hball (by
     rw [mem_ball_iff_norm, add_sub_cancel_left, hδn]; linarith)
-  obtain ⟨g₂, hd₂, hv₂, hb₂⟩ : v₀ ∈ S n := hball (mem_ball_self hr)
+  obtain ⟨g₂, hd₂, hv₂, hb₂⟩ : v₀ ∈ boundedTraces Λ n := hball (mem_ball_self hr)
   set f : ℂ → ℂ := fun z ↦ (((r / 2 : ℝ) : ℂ))⁻¹ * (g₁ z - g₂ z) with hf
   have hfb : ∀ z : ℂ, ‖f z‖ ≤ 4 * n / r * Real.exp (n * |z.im|) := fun z ↦ by
     rw [hf, norm_mul, norm_inv, hr2]
@@ -220,6 +237,55 @@ theorem IsFreeInterpolation.hasPeakFunctions (h : IsFreeInterpolation Λ) :
           · linarith
           · linarith [abs_nonneg z.im, abs_nonneg w.im]
 
+/-- Bound for the terms `w_λ f_λ² sin(· - λ)` of the generating function, where `f_λ` is a peak
+function and `M = 2 B + 4 + C₁`. -/
+private lemma norm_peakTerm_le {A B C C₁ M : ℝ} (hM : M = 2 * B + 4 + C₁) (hM0 : 0 ≤ M)
+    {a : ℂ} {f : ℂ → ℂ}
+    (hf : ∀ z : ℂ, ‖f z‖ * Real.exp (-C * |z.im|) ≤ A * Real.exp (B * |a.im|)) (z : ℂ) :
+    ‖decayFactor M a z * f z ^ 2 * Complex.sin (z - a)‖ ≤
+      2 * A ^ 2 * Real.exp ((M + 2 * C + 4) * |z.im|) *
+        (Real.exp (-C₁ * |a.im|) / (1 + ‖z - a‖ ^ 3)) := by
+  have h1 : ‖f z‖ ≤ A * Real.exp (B * |a.im|) * Real.exp (C * |z.im|) :=
+    mul_exp_neg_mul_le_iff.1 (hf z)
+  have h2 : ‖Complex.sin (z - a)‖ ≤ Real.exp (|z.im| + |a.im|) := by
+    refine (Complex.norm_sin_le_exp_abs_im _).trans (Real.exp_le_exp.2 ?_)
+    rw [sub_im]; exact abs_sub _ _
+  have h3 : Real.exp ((M + 3) * |z.im|) * Real.exp (-(M - 3) * |a.im|) *
+      (Real.exp (B * |a.im|) * Real.exp (C * |z.im|)) ^ 2 * Real.exp (|z.im| + |a.im|) =
+      Real.exp ((M + 2 * C + 4) * |z.im|) * Real.exp (-C₁ * |a.im|) := by
+    simp only [pow_two, ← Real.exp_add]
+    congr 1
+    rw [hM]; ring
+  rw [norm_mul, norm_mul, norm_pow]
+  refine (mul_le_mul (mul_le_mul (norm_decayFactor_le hM0 a z) (pow_le_pow_left₀
+    (norm_nonneg _) h1 2) (by positivity) (by positivity)) h2 (norm_nonneg _)
+    (by positivity)).trans_eq ?_
+  linear_combination (2 * A ^ 2 / (1 + ‖z - a‖ ^ 3)) * h3
+
+/-- The term `w_λ f² sin(· - λ)` has derivative `0` at the zeros of `f`. -/
+private lemma deriv_peakTerm_of_eq_zero (M : ℝ) (a : ℂ) {f : ℂ → ℂ} (hf : Differentiable ℂ f)
+    {μ : ℂ} (hμ : f μ = 0) :
+    deriv (fun z ↦ decayFactor M a z * f z ^ 2 * Complex.sin (z - a)) μ = 0 := by
+  have hu : Differentiable ℂ fun z ↦ decayFactor M a z * Complex.sin (z - a) :=
+    (differentiable_decayFactor M a).mul (differentiable_id.sub_const a).csin
+  have hd := (hu μ).hasDerivAt.mul ((hf μ).hasDerivAt.mul (hf μ).hasDerivAt)
+  have h : (fun z ↦ decayFactor M a z * f z ^ 2 * Complex.sin (z - a)) =
+      fun z ↦ decayFactor M a z * Complex.sin (z - a) * (f z * f z) := by
+    funext z; ring
+  rw [h]
+  refine hd.deriv.trans ?_
+  simp [hμ]
+
+/-- The term `w_λ f² sin(· - λ)` has derivative `1` at `λ` if `f λ = 1`. -/
+private lemma deriv_peakTerm_self (M : ℝ) {a : ℂ} {f : ℂ → ℂ} (hf : Differentiable ℂ f)
+    (ha : f a = 1) :
+    deriv (fun z ↦ decayFactor M a z * f z ^ 2 * Complex.sin (z - a)) a = 1 := by
+  have hq : Differentiable ℂ fun z ↦ decayFactor M a z * f z ^ 2 :=
+    (differentiable_decayFactor M a).mul (hf.pow 2)
+  have hd := (hq a).hasDerivAt.mul ((hasDerivAt_id a).sub_const a).csin
+  refine hd.deriv.trans ?_
+  simp [decayFactor_self, ha]
+
 /-- (c) implies (d) in Theorem A, with `F = ∑ w_λ g_λ`, `g_λ(z) = f_λ(z)² sin(z - λ)`; moreover
 `F'(λ) = 1` on `Λ`. -/
 theorem HasPeakFunctions.exists_generatingFunction (h : HasPeakFunctions Λ) :
@@ -235,26 +301,8 @@ theorem HasPeakFunctions.exists_generatingFunction (h : HasPeakFunctions Λ) :
     ((differentiable_decayFactor M w).mul ((hfB w).1.pow 2)).mul
       (differentiable_id.sub_const (w : ℂ)).csin
   have htb : ∀ (w : Λ) (z : ℂ), ‖t w z‖ ≤ 2 * A ^ 2 * Real.exp ((M + 2 * C + 4) * |z.im|) *
-      (Real.exp (-C₁ * |(w : ℂ).im|) / (1 + ‖z - w‖ ^ 3)) := by
-    intro w z
-    have h1 : ‖f w z‖ ≤ A * Real.exp (B * |(w : ℂ).im|) * Real.exp (C * |z.im|) := by
-      have := mul_le_mul_of_nonneg_right (hfb w z) (Real.exp_pos (C * |z.im|)).le
-      rwa [mul_assoc, ← Real.exp_add, neg_mul, neg_add_cancel, Real.exp_zero, mul_one] at this
-    have h2 : ‖Complex.sin (z - w)‖ ≤ Real.exp (|z.im| + |(w : ℂ).im|) := by
-      refine (norm_sin_le_exp _).trans (Real.exp_le_exp.2 ?_)
-      rw [sub_im]; exact abs_sub _ _
-    have h3 : Real.exp ((M + 3) * |z.im|) * Real.exp (-(M - 3) * |(w : ℂ).im|) *
-        (Real.exp (B * |(w : ℂ).im|) * Real.exp (C * |z.im|)) ^ 2 *
-          Real.exp (|z.im| + |(w : ℂ).im|) =
-        Real.exp ((M + 2 * C + 4) * |z.im|) * Real.exp (-C₁ * |(w : ℂ).im|) := by
-      simp only [pow_two, ← Real.exp_add]
-      congr 1
-      rw [hM]; ring
-    simp only [ht, norm_mul, norm_pow]
-    refine (mul_le_mul (mul_le_mul (norm_decayFactor_le hM0 w z) (pow_le_pow_left₀
-      (norm_nonneg _) h1 2) (by positivity) (by positivity)) h2 (norm_nonneg _)
-      (by positivity)).trans_eq ?_
-    linear_combination (2 * A ^ 2 / (1 + ‖z - w‖ ^ 3)) * h3
+      (Real.exp (-C₁ * |(w : ℂ).im|) / (1 + ‖z - w‖ ^ 3)) := fun w z ↦
+    norm_peakTerm_le hM hM0 (hfb w) z
   obtain ⟨hFd, hFb, hFder⟩ := interpolation_series hK (by positivity) htd htb
   refine ⟨_, memB_of_norm_le hFd hFb, fun μ hμ ↦ ?_, fun μ hμ ↦ ?_⟩
   · have h0 : ∀ w : Λ, t w μ = 0 := fun w ↦ by
@@ -262,22 +310,9 @@ theorem HasPeakFunctions.exists_generatingFunction (h : HasPeakFunctions Λ) :
       · simp [ht, hw]
       · simp [ht, hf0 w μ hμ hw]
     simp [h0]
-  · have h0 : ∀ w : Λ, w ≠ ⟨μ, hμ⟩ → deriv (t w) μ = 0 := fun w hw ↦ by
-      have hv : f w μ = 0 := hf0 w μ hμ fun h ↦ hw (Subtype.ext h.symm)
-      have hu : Differentiable ℂ fun z ↦ decayFactor M w z * Complex.sin (z - w) :=
-        (differentiable_decayFactor M w).mul (differentiable_id.sub_const (w : ℂ)).csin
-      have hd := (hu μ).hasDerivAt.mul (((hfB w).1 μ).hasDerivAt.mul ((hfB w).1 μ).hasDerivAt)
-      have htw : t w = fun z ↦ decayFactor M w z * Complex.sin (z - w) * (f w z * f w z) := by
-        funext z; simp only [ht]; ring
-      rw [htw]
-      refine hd.deriv.trans ?_
-      simp [hv]
-    have h1 : deriv (t ⟨μ, hμ⟩) μ = 1 := by
-      have hq : Differentiable ℂ fun z ↦ decayFactor M μ z * f ⟨μ, hμ⟩ z ^ 2 :=
-        (differentiable_decayFactor M μ).mul ((hfB _).1.pow 2)
-      have hd := (hq μ).hasDerivAt.mul ((hasDerivAt_id μ).sub_const μ).csin
-      refine hd.deriv.trans ?_
-      simp [decayFactor_self, hf1 ⟨μ, hμ⟩]
+  · have h0 : ∀ w : Λ, w ≠ ⟨μ, hμ⟩ → deriv (t w) μ = 0 := fun w hw ↦
+      deriv_peakTerm_of_eq_zero M w (hfB w).1 (hf0 w μ hμ fun h ↦ hw (Subtype.ext h.symm))
+    have h1 : deriv (t ⟨μ, hμ⟩) μ = 1 := deriv_peakTerm_self M (hfB _).1 (hf1 ⟨μ, hμ⟩)
     have h2 := hasSum_single (⟨μ, hμ⟩ : Λ) h0
     rw [h1] at h2
     exact (hFder μ).unique h2
@@ -302,18 +337,15 @@ theorem HasGeneratingFunction.exists_interpolation (h : HasGeneratingFunction Λ
     v w * decayFactor M₀ w z * dslope F w z / deriv F w with ht
   have htd : ∀ w, Differentiable ℂ (t w) := fun w ↦
     (((differentiable_decayFactor M₀ w).const_mul (v w)).mul
-      (differentiableOn_univ.1 ((differentiableOn_dslope univ_mem).2
-        hF.1.differentiableOn))).div_const _
+      (differentiable_dslope hF.1 w)).div_const _
   have htb : ∀ (w : Λ) (z : ℂ), ‖t w z‖ ≤ N * K * Real.exp ((M₀ + 3 + c) * |z.im|) *
       (Real.exp (-C₁ * |(w : ℂ).im|) / (1 + ‖z - w‖ ^ 3)) := by
     intro w z
-    have h1 : ‖v w‖ ≤ K * Real.exp (C * |(w : ℂ).im|) := by
-      have := mul_le_mul_of_nonneg_right (hv w w.property) (Real.exp_pos (C * |(w : ℂ).im|)).le
-      rwa [mul_assoc, ← Real.exp_add, neg_mul, neg_add_cancel, Real.exp_zero, mul_one] at this
+    have h1 : ‖v w‖ ≤ K * Real.exp (C * |(w : ℂ).im|) :=
+      mul_exp_neg_mul_le_iff.1 (hv w w.property)
     have h2 := norm_dslope_le hF.1 hc.le hFb (hF0 w w.property) z
-    have h3 : ‖deriv F w‖⁻¹ ≤ ε⁻¹ * Real.exp (C' * |(w : ℂ).im|) := by
-      refine (inv_anti₀ (by positivity) (hF' w w.property)).trans_eq ?_
-      rw [mul_inv, ← Real.exp_neg, neg_mul, neg_neg]
+    have h3 : ‖deriv F w‖⁻¹ ≤ ε⁻¹ * Real.exp (C' * |(w : ℂ).im|) :=
+      inv_le_inv_mul_exp hε (hF' w w.property)
     have h4 : Real.exp (C * |(w : ℂ).im|) * (Real.exp ((M₀ + 3) * |z.im|) *
         Real.exp (-(M₀ - 3) * |(w : ℂ).im|)) * Real.exp (c * |z.im|) *
           Real.exp (C' * |(w : ℂ).im|) =
@@ -373,7 +405,7 @@ theorem stable_interpolation (h : IsInterpolation Λ) {C : ℝ} (hC : 0 < C) :
   exact hd.exists_interpolation hC
 
 /-- An interpolation sequence is weakly separated. -/
-theorem IsInterpolation.isWeaklySeparated (h : IsInterpolation Λ) : IsWeaklySeparated Λ := by
-  exact lemma1_i h.isFreeInterpolation.hasPeakFunctions
+theorem IsInterpolation.isWeaklySeparated (h : IsInterpolation Λ) : IsWeaklySeparated Λ :=
+  lemma1_i h.isFreeInterpolation.hasPeakFunctions
 
 end BernsteinAlgebra

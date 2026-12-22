@@ -62,3 +62,13 @@ So `B = 1 + KM/(c c₁)`, `C = π + σ + α`. The paper translates `Λ` and appl
 **`theorem2`.** We show (c) of Theorem A for `Λ₁ ∪ Λ₂`. Put `Λ₂' = Λ₂ ∖ Λ₁`, still interpolating. General step: if `Γ, Δ` are interpolating and disjoint, `Γ ∪ Δ` weakly separated, then there are peak functions for `λ ∈ Γ`:
 `|λ - w| ≥ d := min(1, c₀) e^{-α|Im λ|}` for `w ∈ Δ`; Lemma 3 for `Δ`, `z₀ = λ`, gives `g` with `g(λ) = 1`, `g = 0` on `Δ`, `|g(z)| ≤ B e^{C|Im λ|} e^{α|Im λ|}/min(1,c₀) · e^{C|Im z|}`. With `f_λ` the peak function of `Γ`,
 `h = f_λ g` is the peak function of `Γ ∪ Δ` at `λ`. Apply it to `(Λ₁, Λ₂')` and `(Λ₂', Λ₁)` and take the maximum of the constants. (The paper assumes tacitly `Λ₁ ∩ Λ₂ = ∅`.)
+
+## Implementation notes
+
+* `lemma3` is in three steps: the perturbed sine for `Λ - z₀` with its lower bound
+  `c e^{-α |Im z₀|} D` on `Λ` (`exists_sine_sub`, the constant `c` is the product `c c₁` of the
+  text), the interpolation of `1 / F(· - z₀)`, and the final estimate
+  (`norm_one_sub_mul_mul_exp_le`).
+* The separation step is shared by `lemma3` and `IsInterpolation.exists_lemma4`
+  (`ten_mul_le_norm_sub`).
+* `lemma3_two_constants` takes the sign of `decayFactor` and the bound `norm_exp_signed_le` of M03.

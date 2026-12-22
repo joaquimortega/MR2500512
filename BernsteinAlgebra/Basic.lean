@@ -6,17 +6,27 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import BernsteinAlgebra.Defs
+public import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
-# M01 — The algebra `𝓑`: first properties
+# The Bernstein algebra `𝓑`: first properties
 
-See `blueprint/M01_Basic.md`.  Closure of `𝓑` under the algebra operations and translations, `𝓑` as
-the union of the Bernstein spaces, the elementary bounds of `sin`, and the elementary facts on
-interpolation (pp. 1–3).
+This file proves the facts on `𝓑` that the rest of the project uses (pp. 1–3 of Massaneda and
+Ortega-Cerdà, *Interpolation sequences for the Bernstein algebra*).
+
+* `𝓑` is closed under the algebra operations, translations and `z ↦ -z`, it is the union of the
+  Bernstein spaces (`memB_iff_exists_memBernsteinSpace`) and it contains no nonconstant polynomial
+  (`not_memB_polynomial`). The proofs compare the exponential bounds.
+* Bounds for `csinc ζ = sin ζ / ζ`, which follow from the mean value inequality.
+* Elementary facts on interpolation: free interpolation is interpolation of bounded data
+  (`isFreeInterpolation_iff`), interpolation implies free interpolation, and interpolation is
+  invariant under subsets, translations and `z ↦ -z`.
+
+See `blueprint/M01_Basic.md`.
 -/
 
-open MeasureTheory Metric Set Complex Filter Topology
-open scoped ENNReal NNReal ComplexConjugate Pointwise
+open Metric Set Complex Filter Topology
+open scoped Pointwise
 
 @[expose] public noncomputable section
 
@@ -47,10 +57,23 @@ theorem MemB.exists_norm_le (hf : MemB f) :
   rw [← Real.exp_add]
   exact h z
 
+/-- `x e^{-c t} ≤ M` if and only if `x ≤ M e^{c t}`. -/
+theorem mul_exp_neg_mul_le_iff {x c t M : ℝ} :
+    x * Real.exp (-c * t) ≤ M ↔ x ≤ M * Real.exp (c * t) := by
+  rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _)]
+
+/-- If `ε e^{-c t} ≤ x` with `ε > 0`, then `x⁻¹ ≤ ε⁻¹ e^{c t}`. -/
+theorem inv_le_inv_mul_exp {x ε c t : ℝ} (hε : 0 < ε) (h : ε * Real.exp (-c * t) ≤ x) :
+    x⁻¹ ≤ ε⁻¹ * Real.exp (c * t) := by
+  refine (inv_anti₀ (by positivity) h).trans_eq ?_
+  rw [mul_inv, neg_mul, Real.exp_neg, inv_inv]
+
+/-- The constants are in `𝓑`. -/
 theorem memB_const (c : ℂ) : MemB fun _ ↦ c := by
   refine memB_of_norm_le (K := ‖c‖) (c := 0) (differentiable_const c) fun z ↦ ?_
   simp
 
+/-- `𝓑` is closed under sums. -/
 theorem MemB.add (hf : MemB f) (hg : MemB g) : MemB fun z ↦ f z + g z := by
   obtain ⟨K, c, hK, hc, h⟩ := hf.exists_norm_le
   obtain ⟨K', c', hK', hc', h'⟩ := hg.exists_norm_le
@@ -60,12 +83,14 @@ theorem MemB.add (hf : MemB f) (hg : MemB g) : MemB fun z ↦ f z + g z := by
   · gcongr; linarith
   · gcongr; linarith
 
+/-- `𝓑` is closed under differences. -/
 theorem MemB.sub (hf : MemB f) (hg : MemB g) : MemB fun z ↦ f z - g z := by
   have hneg : MemB fun z ↦ -g z := by
     obtain ⟨K, c, -, -, h⟩ := hg.exists_norm_le
     exact memB_of_norm_le (K := K) (c := c) hg.1.neg fun z ↦ by simpa using h z
   simpa [← sub_eq_add_neg] using hf.add hneg
 
+/-- `𝓑` is closed under products. -/
 theorem MemB.mul (hf : MemB f) (hg : MemB g) : MemB fun z ↦ f z * g z := by
   obtain ⟨K, c, hK, -, h⟩ := hf.exists_norm_le
   obtain ⟨K', c', -, -, h'⟩ := hg.exists_norm_le
@@ -73,11 +98,13 @@ theorem MemB.mul (hf : MemB f) (hg : MemB g) : MemB fun z ↦ f z * g z := by
   rw [norm_mul, add_mul, Real.exp_add, mul_mul_mul_comm]
   exact mul_le_mul (h z) (h' z) (norm_nonneg _) (mul_nonneg hK.le (Real.exp_pos _).le)
 
+/-- `𝓑` is closed under `z ↦ -z`. -/
 theorem MemB.comp_neg (hf : MemB f) : MemB fun z ↦ f (-z) := by
   obtain ⟨K, c, -, -, h⟩ := hf.exists_norm_le
   refine memB_of_norm_le (K := K) (c := c) (hf.1.comp differentiable_neg) fun z ↦ ?_
   simpa using h (-z)
 
+/-- `𝓑` is closed under translations. -/
 theorem MemB.comp_sub (hf : MemB f) (a : ℂ) : MemB fun z ↦ f (z - a) := by
   obtain ⟨K, c, hK, hc, h⟩ := hf.exists_norm_le
   refine memB_of_norm_le (K := K * Real.exp (c * |a.im|)) (c := c)
@@ -94,12 +121,9 @@ theorem memB_iff_exists_memBernsteinSpace :
   · intro hf
     obtain ⟨K, c, -, hc, h⟩ := hf.exists_norm_le
     refine ⟨c, hc, hf.1, K, fun z ↦ ?_⟩
-    rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _)]
-    exact h z
+    exact mul_exp_neg_mul_le_iff.2 (h z)
   · rintro ⟨σ, -, hf, M, h⟩
-    refine memB_of_norm_le (K := M) (c := σ) hf fun z ↦ ?_
-    have := h z
-    rwa [neg_mul, Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _)] at this
+    exact memB_of_norm_le (K := M) (c := σ) hf fun z ↦ mul_exp_neg_mul_le_iff.1 (h z)
 
 /-- `𝓑` contains no polynomial that is not constant (p. 3). -/
 theorem not_memB_polynomial {p : Polynomial ℂ} (hp : 0 < p.natDegree) :
@@ -114,45 +138,34 @@ theorem not_memB_polynomial {p : Polynomial ℂ} (hp : 0 < p.natDegree) :
   simp only [ofReal_im, abs_zero, mul_zero, Real.exp_zero, mul_one] at h2
   exact absurd h2 (not_le.2 hx)
 
-/-! ## The function `sin ζ / ζ` -/
+/-! ## Entire functions -/
 
-/-- `|sin ζ| ≤ e^{|Im ζ|}`. -/
-theorem norm_sin_le_exp (ζ : ℂ) : ‖Complex.sin ζ‖ ≤ Real.exp |ζ.im| := by
-  have h1 : ‖Complex.exp (-ζ * I)‖ ≤ Real.exp |ζ.im| := by
-    rw [Complex.norm_exp]
-    gcongr
-    simpa using le_abs_self ζ.im
-  have h2 : ‖Complex.exp (ζ * I)‖ ≤ Real.exp |ζ.im| := by
-    rw [Complex.norm_exp]
-    gcongr
-    simpa using neg_le_abs ζ.im
-  rw [Complex.sin, norm_div, norm_mul, norm_I, mul_one, Complex.norm_two]
-  have := (norm_sub_le _ _).trans (add_le_add h1 h2)
-  linarith
+/-- The difference quotient `(f z - f a) / (z - a)` of an entire function is entire. -/
+theorem differentiable_dslope {f : ℂ → ℂ} (hf : Differentiable ℂ f) (a : ℂ) :
+    Differentiable ℂ (dslope f a) := by
+  rw [← differentiableOn_univ]
+  exact (Complex.differentiableOn_dslope univ_mem).2 hf.differentiableOn
+
+/-- If `|y - w| ≤ r`, then `|Im y| ≤ |Im w| + r`. -/
+theorem abs_im_le_add_of_norm_sub_le {y w : ℂ} {r : ℝ} (h : ‖y - w‖ ≤ r) :
+    |y.im| ≤ |w.im| + r := by
+  have h1 := (abs_im_le_norm (y - w)).trans h
+  rw [sub_im] at h1
+  linarith [abs_sub_abs_le_abs_sub y.im w.im]
+
+/-! ## The function `sin ζ / ζ` -/
 
 /-- The entire function `sin ζ / ζ`, with the value `1` at `0`. -/
 def csinc (ζ : ℂ) : ℂ :=
   dslope Complex.sin 0 ζ
 
+/-- The value of `sin ζ / ζ` at `0` is `1`. -/
 theorem csinc_zero : csinc 0 = 1 := by
   rw [csinc, dslope_same, Complex.deriv_sin, Complex.cos_zero]
 
-theorem differentiable_csinc : Differentiable ℂ csinc := by
-  rw [← differentiableOn_univ]
-  exact (Complex.differentiableOn_dslope univ_mem).2 Complex.differentiable_sin.differentiableOn
-
-private theorem norm_cos_le_exp (ζ : ℂ) : ‖Complex.cos ζ‖ ≤ Real.exp |ζ.im| := by
-  have h1 : ‖Complex.exp (-ζ * I)‖ ≤ Real.exp |ζ.im| := by
-    rw [Complex.norm_exp]
-    gcongr
-    simpa using le_abs_self ζ.im
-  have h2 : ‖Complex.exp (ζ * I)‖ ≤ Real.exp |ζ.im| := by
-    rw [Complex.norm_exp]
-    gcongr
-    simpa using neg_le_abs ζ.im
-  rw [Complex.cos, norm_div, Complex.norm_two]
-  have := (norm_add_le _ _).trans (add_le_add h2 h1)
-  linarith
+/-- The function `sin ζ / ζ` is entire. -/
+theorem differentiable_csinc : Differentiable ℂ csinc :=
+  differentiable_dslope Complex.differentiable_sin 0
 
 private theorem norm_csinc_le_exp (ζ : ℂ) : ‖csinc ζ‖ ≤ Real.exp |ζ.im| := by
   rcases eq_or_ne ζ 0 with rfl | hζ
@@ -163,7 +176,7 @@ private theorem norm_csinc_le_exp (ζ : ℂ) : ‖csinc ζ‖ ≤ Real.exp |ζ.i
     (x := 0) (y := ζ) (fun x _ ↦ Complex.differentiable_sin x)
     (fun x hx ↦ by
       rw [Complex.deriv_sin]
-      exact (norm_cos_le_exp x).trans (Real.exp_le_exp.2 (abs_le.2 hx)))
+      exact (Complex.norm_cos_le_exp_abs_im x).trans (Real.exp_le_exp.2 (abs_le.2 hx)))
     (by simp) (by exact ⟨neg_abs_le _, le_abs_self _⟩)
   rw [Complex.sin_zero, sub_zero, sub_zero] at h
   rw [csinc, dslope_of_ne _ hζ, slope_def_field, Complex.sin_zero, sub_zero, sub_zero, norm_div,
@@ -178,7 +191,7 @@ theorem norm_csinc_pow_three_le (ζ : ℂ) :
     have : ζ * csinc ζ = Complex.sin ζ := by
       simpa [csinc] using sub_smul_dslope Complex.sin 0 ζ
     rw [← norm_mul, this]
-    exact norm_sin_le_exp ζ
+    exact Complex.norm_sin_le_exp_abs_im ζ
   have h3 : Real.exp (3 * |ζ.im|) = Real.exp |ζ.im| ^ 3 := by
     rw [← Real.exp_natCast_mul]
     norm_num
@@ -207,6 +220,7 @@ theorem IsInterpolation.isFreeInterpolation (h : IsInterpolation Λ) : IsFreeInt
     Real.exp_le_one_iff.2 (by linarith [abs_nonneg w.im])
   exact (mul_le_of_le_one_right (norm_nonneg _) h1).trans (hM w hw)
 
+/-- A subset of an interpolation sequence is an interpolation sequence. -/
 theorem IsInterpolation.mono {Λ' : Set ℂ} (h : IsInterpolation Λ) (hΛ : Λ' ⊆ Λ) :
     IsInterpolation Λ' := by
   rintro v ⟨C, hC, M, hM⟩

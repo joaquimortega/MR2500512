@@ -11,7 +11,7 @@ theorem exists_perturbed_sine :
     ∃ c K : ℝ, 0 < c ∧ 0 < K ∧ ∀ η : ℤ → ℝ, (∀ k, |η k| ≤ 1 / 2) →
       ∃ F : ℂ → ℂ, Differentiable ℂ F ∧ (∀ k : ℤ, F ((k : ℂ) + η k * I) = 0) ∧
         (∀ z : ℂ, ‖F z‖ ≤ K * Real.exp (Real.pi * |z.im|)) ∧
-        ∀ z : ℂ, ∀ d : ℝ, 0 ≤ d → d ≤ 1 → (∀ k : ℤ, d ≤ ‖z - ((k : ℂ) + η k * I)‖) →
+        ∀ z : ℂ, ∀ d : ℝ, d ≤ 1 → (∀ k : ℤ, d ≤ ‖z - ((k : ℂ) + η k * I)‖) →
           c * d * Real.exp (Real.pi * |z.im|) ≤ ‖F z‖
 
 /-- **Lemma 4** (p. 6), quantitative form.  There are absolute constants `c, K > 0` such that, if
@@ -44,3 +44,11 @@ formalization of [OS99] (there the real zeros `γ_j` of a multiplier are moved t
 `|λ - k| ≥ |λ - λ₀| - |λ₀ - k| ≥ 9δ`, so `|λ - k - 2δi| ≥ 7δ`. If `|Im λ| ≥ 1`: `|λ - k - 2δi| ≥ 1 - 2δ ≥ δ`.
 So the distance of `λ` to all the zeros is at least `min(δ, |λ|)`, and `d = min(δ, |λ|) ≤ 1` in `exists_perturbed_sine` gives `|F(λ)| ≥ c min(δ, |λ|)`, with `e^{π|Im z|} ≥ 1`.
 The paper chooses `ε_k ∈ (0, 5δ]`; `2δ` always works. In the paper `δ` and `ε` may depend on `Λ`; the explicit dependence is what Lemma 3 needs (NOTEBOOK).
+
+## Implementation notes
+
+* Step 5 is done by closedness and density: each of the two bounds defines a closed set, and the
+  complement of the two zero sets is dense because these sets are countable. No sequences and no
+  `d - |z_n - z|`.
+* The two bounds in the whole plane are the private lemma `exists_perturbedF_one_bounds`.
+* `exists_perturbed_sine` has no hypothesis `0 ≤ d`.

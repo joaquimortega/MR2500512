@@ -108,3 +108,9 @@ theorem IsInterpolation.neg (h : IsInterpolation Λ) : IsInterpolation (-Λ)
 * SIMPLIFICATION (deviation from the written proof): `norm_csinc_pow_three_le` uses the same two
   bounds but no case distinction between `|ζ| ≤ 1` and `|ζ| ≥ 1`: it adds the bounds for
   `|sin ζ / ζ|³` and `|sin ζ|³`, each at most `e^{3 |Im ζ|}`.
+* `norm_sin_le_exp` is not declared: Tau Ceti has `Complex.norm_sin_le_exp_abs_im` and
+  `Complex.norm_cos_le_exp_abs_im`.
+* The bounds for `f + g` use the exponent `c + c'`, not `max c c'`.
+* Four helpers used by several modules are stated here: `mul_exp_neg_mul_le_iff`
+  (`x e^{-ct} ≤ M ↔ x ≤ M e^{ct}`), `inv_le_inv_mul_exp`, `differentiable_dslope` and
+  `abs_im_le_add_of_norm_sub_le`.

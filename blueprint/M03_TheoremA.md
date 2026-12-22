@@ -96,3 +96,9 @@ If `K = 0` the bound holds as well.
 * NOTEBOOK: the paper leaves the sign `σ_λ` undefined for `Im λ = 0`; `decayFactor` takes `-1`.
 * The stability of the interpolation follows from the explicit formula of (d) ⇒ (a), not from the
   open mapping theorem used in the paper.
+* (b) ⇒ (c): the sets `S_n` are `boundedTraces`; steps 1 and 2 are `iUnion_boundedTraces` and
+  `isClosed_boundedTraces`.
+* (c) ⇒ (d): the bound of a term is `norm_peakTerm_le`, its derivatives on `Λ` are
+  `deriv_peakTerm_of_eq_zero` and `deriv_peakTerm_self`.
+* The bound `|e^{iσM(z-λ)}| ≤ e^{M|Im z| - M|Im λ|}` is the public lemma `norm_exp_signed_le`,
+  used again in Lemma 3 (M05).
