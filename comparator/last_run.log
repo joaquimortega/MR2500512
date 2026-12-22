@@ -1,0 +1,32 @@
+Resolving dependencies
+Building BernsteinAlgebraChallenge
+⚠ [18399/18401] Replayed BernsteinAlgebraChallenge
+warning: BernsteinAlgebraChallenge.lean:140:8: declaration uses `sorry`
+warning: BernsteinAlgebraChallenge.lean:145:8: declaration uses `sorry`
+warning: BernsteinAlgebraChallenge.lean:151:8: declaration uses `sorry`
+warning: BernsteinAlgebraChallenge.lean:178:8: declaration uses `sorry`
+warning: BernsteinAlgebraChallenge.lean:187:8: declaration uses `sorry`
+warning: BernsteinAlgebraChallenge.lean:214:8: declaration uses `sorry`
+warning: BernsteinAlgebraChallenge.lean:219:8: declaration uses `sorry`
+warning: BernsteinAlgebraChallenge.lean:245:8: declaration uses `sorry`
+warning: BernsteinAlgebraChallenge.lean:253:8: declaration uses `sorry`
+warning: BernsteinAlgebraChallenge.lean:282:8: declaration uses `sorry`
+warning: BernsteinAlgebraChallenge.lean:313:8: declaration uses `sorry`
+warning: BernsteinAlgebraChallenge.lean:321:8: declaration uses `sorry`
+warning: BernsteinAlgebraChallenge.lean:330:8: declaration uses `sorry`
+warning: BernsteinAlgebraChallenge.lean:338:8: declaration uses `sorry`
+warning: BernsteinAlgebraChallenge.lean:366:8: declaration uses `sorry`
+warning: BernsteinAlgebraChallenge.lean:389:8: declaration uses `sorry`
+warning: BernsteinAlgebraChallenge.lean:394:8: declaration uses `sorry`
+warning: BernsteinAlgebraChallenge.lean:403:8: declaration uses `sorry`
+warning: BernsteinAlgebraChallenge.lean:407:8: declaration uses `sorry`
+warning: BernsteinAlgebraChallenge.lean:412:8: declaration uses `sorry`
+warning: BernsteinAlgebraChallenge.lean:434:8: declaration uses `sorry`
+Build completed successfully (18401 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BernsteinAlgebra.theoremA, BernsteinAlgebra.theoremB, BernsteinAlgebra.theorem2, BernsteinAlgebra.lemma1_i, BernsteinAlgebra.lemma1_ii, BernsteinAlgebra.lemma3, BernsteinAlgebra.lemma3_two_constants, BernsteinAlgebra.lemma3_printed_false, BernsteinAlgebra.lemma3_printed_sign_false, BernsteinAlgebra.lemma4, BernsteinAlgebra.stable_interpolation, BernsteinAlgebra.isFreeInterpolation_iff, BernsteinAlgebra.memB_iff_exists_memBernsteinSpace, BernsteinAlgebra.not_memB_polynomial, BernsteinAlgebra.isInterpolation_dyadicExample, BernsteinAlgebra.sum_abs_im_dyadicExample, BernsteinAlgebra.not_isTwoSidedCarleson_dyadicExample, BernsteinAlgebra.not_isBernsteinInterpolating_dyadicExample, BernsteinAlgebra.exists_isInterpolation_not_isBernsteinInterpolating, BernsteinAlgebra.memB_iff_exponentialType, BernsteinAlgebra.quoted_theorem_printed_false, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from BernsteinAlgebraChallenge
+Building BernsteinAlgebraSolution
+Build completed successfully (18515 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BernsteinAlgebra.theoremA, BernsteinAlgebra.theoremB, BernsteinAlgebra.theorem2, BernsteinAlgebra.lemma1_i, BernsteinAlgebra.lemma1_ii, BernsteinAlgebra.lemma3, BernsteinAlgebra.lemma3_two_constants, BernsteinAlgebra.lemma3_printed_false, BernsteinAlgebra.lemma3_printed_sign_false, BernsteinAlgebra.lemma4, BernsteinAlgebra.stable_interpolation, BernsteinAlgebra.isFreeInterpolation_iff, BernsteinAlgebra.memB_iff_exists_memBernsteinSpace, BernsteinAlgebra.not_memB_polynomial, BernsteinAlgebra.isInterpolation_dyadicExample, BernsteinAlgebra.sum_abs_im_dyadicExample, BernsteinAlgebra.not_isTwoSidedCarleson_dyadicExample, BernsteinAlgebra.not_isBernsteinInterpolating_dyadicExample, BernsteinAlgebra.exists_isInterpolation_not_isBernsteinInterpolating, BernsteinAlgebra.memB_iff_exponentialType, BernsteinAlgebra.quoted_theorem_printed_false, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from BernsteinAlgebraSolution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
