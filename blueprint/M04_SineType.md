@@ -43,7 +43,7 @@ formalization of [OS99] (there the real zeros `γ_j` of a multiplier are moved t
 *Claim: for `λ ∈ Λ` and `k ≠ 0`, `|λ - (k + iη_k)| ≥ δ`.* If `k ∉ I` this is the definition of `I`. If `k ∈ I`, let `λ₀ ∈ Λ`, `|λ₀ - k| < δ`, so `|Im λ₀| < 1`. For `λ = λ₀`: `|λ₀ - k - 2δi| ≥ 2δ - δ`. For `λ ≠ λ₀` with `|Im λ| < 1`:
 `|λ - k| ≥ |λ - λ₀| - |λ₀ - k| ≥ 9δ`, so `|λ - k - 2δi| ≥ 7δ`. If `|Im λ| ≥ 1`: `|λ - k - 2δi| ≥ 1 - 2δ ≥ δ`.
 So the distance of `λ` to all the zeros is at least `min(δ, |λ|)`, and `d = min(δ, |λ|) ≤ 1` in `exists_perturbed_sine` gives `|F(λ)| ≥ c min(δ, |λ|)`, with `e^{π|Im z|} ≥ 1`.
-The paper chooses `ε_k ∈ (0, 5δ]`; `2δ` always works. In the paper `δ` and `ε` may depend on `Λ`; the explicit dependence is what Lemma 3 needs (NOTEBOOK).
+The paper chooses `ε_k ∈ (0, 5δ]`; `2δ` always works. In the paper `δ` and `ε` may depend on `Λ`; the explicit dependence is what Lemma 3 needs.
 
 ## Implementation notes
 

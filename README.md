@@ -48,7 +48,7 @@ A corrected version of the paper is [`fixed/bernstein_algebra_fixed.pdf`](fixed/
 
 **No `sorry`.** The main theorems depend only on `propext`, `Classical.choice` and `Quot.sound`. 21 theorems are accepted by
 [comparator](https://github.com/leanprover/comparator) against the self-contained file [`BernsteinAlgebraChallenge.lean`](BernsteinAlgebraChallenge.lean)
-(see [`comparator/README.md`](comparator/README.md)). The library (@LOC@ lines, 14 files, and 16 900 lines of vendored files) builds without warnings with the Mathlib standard linter set;
+(see [`comparator/README.md`](comparator/README.md)). The library (3853 lines, 14 files, and 16 900 lines of vendored files) builds without warnings with the Mathlib standard linter set;
 see [`blueprint/QUALITY_PASS.md`](blueprint/QUALITY_PASS.md).
 
 ## Building

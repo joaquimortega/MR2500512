@@ -70,7 +70,7 @@ theorem IsInterpolation.isWeaklySeparated (h : IsInterpolation Λ) : IsWeaklySep
 `S_n = {v ∈ E : ∃ f entire, f(λ) = v_λ on Λ, |f(z)| ≤ n e^{n|Im z|}}`.
 1. `E = ⋃ S_n` by `isFreeInterpolation_iff` and `MemB.exists_norm_le`.
 2. `S_n` is closed. Let `v_k → v` with `v_k ∈ S_n` and functions `f_k`. By Montel's theorem the `f_k` converge locally uniformly along an ultrafilter finer than `atTop` to an entire `f` with the same bound; `f(λ) = lim v_k(λ) = v(λ)`.
-   (The paper does not mention that `S_n` must be closed: NOTEBOOK.)
+   (The paper does not mention that `S_n` must be closed.)
 3. Baire (`nonempty_interior_of_iUnion_of_closed`): some `S_n` contains a ball `B(v₀, r)`. If `‖v‖ < r` then `v = (v₀ + v) - v₀` is the trace of `f₁ - f₂`, with `|f₁ - f₂| ≤ 2n e^{n|Im z|}`. (The paper says "since `0 ∈ S_n`"; what is used is that
    `S_n` is convex and symmetric, or this subtraction.)
 4. For `λ ∈ Λ` apply this to `v = (r/2) δ_λ` and divide by `r/2`: `f_λ(λ') = δ_{λλ'}`, `|f_λ(z)| ≤ (4n/r) e^{n|Im z|}`. So (c) holds with `A = 4n/r + 1`, `B = 1`, `C = n + 1`.

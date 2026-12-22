@@ -54,7 +54,10 @@ related_formalizations:
       41 files are copied in OrtegaCerdaSeip/ and adapted to this version of Lean (OrtegaCerdaSeip/VENDORED.md).
   - id: "https://github.com/joaquimortega/AnalysisToolkit"
     relationship: "builds-on"
-    note: "Dependency (v0.2.0, private); it fixes the versions of Mathlib and Tau Ceti."
+    note: "Dependency (v0.2.0, private): separated sequences; it fixes the versions of Mathlib and Tau Ceti."
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+    note: "Dependency (commit b1f62893): bounds of the trigonometric functions."
 
 classification:
   arxiv: ["math.CV"]
@@ -64,7 +67,7 @@ status:
   scope: >-
     Everything the paper proves, and the quoted results that its proofs use, without literature
     hypotheses. Not formalized: quoted facts and remarks that no proof uses (NOTEBOOK.md, section 5).
-    1286 lines in BernsteinAlgebra/ (14 files), and 16 900 lines of vendored files; no sorry, axiom or
+    3853 lines in BernsteinAlgebra/ (14 files), and 16 900 lines of vendored files; no sorry, axiom or
     native_decide; no linter warning with the Mathlib standard set; 21 theorems checked by lake comparator.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -209,7 +212,7 @@ automation:
         script listed at every merge the statements that had changed. Further agents did the quality
         pass (blueprint/QUALITY_PASS.md).
       cost:
-        wall_time: "@WALL@"
+        wall_time: "one day (22 December 2026)"
         spend_usd: "subscription-based usage"
         hardware: "API-only; Lean builds on one Linux workstation"
       prompting_notes: >-

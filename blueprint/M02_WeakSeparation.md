@@ -74,7 +74,7 @@ Sum over `λ` (the discs are disjoint, and `Λ` is countable because it is discr
 `|Im ζ| ≤ |Im z| + |ζ - z| ≤ |Im z| + 2`.
 
 **`HasGeneratingFunction.hasPeakFunctions`.** `f_λ = dslope F λ / F'(λ)`: `f_λ(λ) = 1`, `f_λ(λ') = F(λ')/(…) = 0`, and `|f_λ(z)| ≤ ε⁻¹ e^{C|Im λ|} K e^{2c} e^{c|Im z|}`. This is needed because (d) ⇒ (a) uses Lemma 1, which assumes (c);
-the paper does not say it (NOTEBOOK).
+the paper does not say it.
 
 ## Implementation notes
 
