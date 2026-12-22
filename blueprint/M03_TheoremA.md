@@ -85,3 +85,14 @@ If `K = 0` the bound holds as well.
 
 **`stable_interpolation`.** By Theorem A, (d) holds; use `HasGeneratingFunction.exists_interpolation`. (The paper uses the open mapping theorem; the formula of (d) ⇒ (a) gives it directly.)
 **`isWeaklySeparated`.** (a) ⇒ (c) and `lemma1_i`.
+
+## Implementation notes
+
+* The convergence of the two interpolation series, (c) ⇒ (d) and (d) ⇒ (a), is the single private
+  lemma `interpolation_series` (Lemma 1 (ii) with `β = 3`).
+* NOTEBOOK: in (b) ⇒ (c) the paper does not mention that the sets to which Baire's theorem is
+  applied must be closed; this follows from Montel's theorem.  The difference of two interpolating
+  functions replaces the paper's appeal to `0 ∈ S_n`.
+* NOTEBOOK: the paper leaves the sign `σ_λ` undefined for `Im λ = 0`; `decayFactor` takes `-1`.
+* The stability of the interpolation follows from the explicit formula of (d) ⇒ (a), not from the
+  open mapping theorem used in the paper.
