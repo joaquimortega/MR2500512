@@ -66,6 +66,13 @@ theorem IsInterpolation.isFreeInterpolation (h : IsInterpolation Λ) : IsFreeInt
 theorem IsInterpolation.mono {Λ' : Set ℂ} (h : IsInterpolation Λ) (hΛ : Λ' ⊆ Λ) :
     IsInterpolation Λ'
 
+/-- The restriction to `Λ` maps `𝓑` into the space of admissible values (p. 2). -/
+theorem MemB.isAdmissible (hf : MemB f) (Λ : Set ℂ) : IsAdmissible Λ f
+
+/-- Interpolation is invariant under translations (p. 6). -/
+theorem IsInterpolation.image_add (h : IsInterpolation Λ) (a : ℂ) :
+    IsInterpolation ((fun w ↦ w + a) '' Λ)
+
 /-- The symmetry `z ↦ -z`, which exchanges the two half-planes. -/
 theorem IsInterpolation.neg (h : IsInterpolation Λ) : IsInterpolation (-Λ)
 ```
@@ -91,5 +98,7 @@ theorem IsInterpolation.neg (h : IsInterpolation Λ) : IsInterpolation (-Λ)
 **`isFreeInterpolation_iff`.** (⇒) take `f = 1 ∈ 𝓑`. (⇐) given `f ∈ 𝓑` and `α` bounded on `Λ`, take `h ∈ 𝓑` with `h = α` on `Λ`; then `g = h f`.
 
 **`IsInterpolation.isFreeInterpolation`.** Bounded data satisfy (1) with `C = 1`, because `e^{-|Im λ|} ≤ 1`; then the previous lemma.
+
+**`MemB.isAdmissible`.** (1) holds with `C = B`, `M = e^A`. **`image_add`.** Data `v` on `Λ + a` give data `v(· + a)` on `Λ`, with `M e^{C|Im a|}`; translate the solution.
 
 **`IsInterpolation.mono`.** Extend the data on `Λ'` by `0` to `Λ`. **`neg`.** Data `v` on `-Λ` give data `v(-·)` on `Λ`; compose the solution with `z ↦ -z`.

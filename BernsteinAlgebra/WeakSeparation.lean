@@ -25,6 +25,31 @@ namespace BernsteinAlgebra
 
 variable {Λ : Set ℂ}
 
+theorem IsDiscreteSeq.finite_inter_closedBall (h : IsDiscreteSeq Λ) (z : ℂ) (r : ℝ) :
+    (Λ ∩ closedBall z r).Finite := by
+  refine (h (‖z‖ + r)).subset fun w hw ↦ ⟨hw.1, ?_⟩
+  have h1 := mem_closedBall_iff_norm.1 hw.2
+  have h2 := norm_le_norm_add_norm_sub' w z
+  rw [mem_closedBall_zero_iff]
+  linarith
+
+theorem IsDiscreteSeq.countable (h : IsDiscreteSeq Λ) : Λ.Countable := by
+  have : Λ ⊆ ⋃ n : ℕ, Λ ∩ closedBall (0 : ℂ) n := fun w hw ↦ by
+    obtain ⟨n, hn⟩ := exists_nat_ge ‖w‖
+    exact mem_iUnion.2 ⟨n, hw, mem_closedBall_zero_iff.2 hn⟩
+  exact (countable_iUnion fun n : ℕ ↦ (h n).countable).mono this
+
+theorem IsDiscreteSeq.mono {Λ' : Set ℂ} (h : IsDiscreteSeq Λ) (hΛ : Λ' ⊆ Λ) :
+    IsDiscreteSeq Λ' := by
+  exact fun r ↦ (h r).subset (inter_subset_inter_left _ hΛ)
+
+/-- A discrete sequence is a closed set. -/
+theorem IsDiscreteSeq.isClosed (h : IsDiscreteSeq Λ) : IsClosed Λ := by
+  refine isClosed_of_closure_subset fun z hz ↦ ?_
+  have h1 : z ∈ closure (ball z 1 ∩ Λ) := isOpen_ball.inter_closure ⟨mem_ball_self one_pos, hz⟩
+  have h2 : ball z 1 ∩ Λ ⊆ Λ ∩ closedBall z 1 := fun w hw ↦ ⟨hw.2, ball_subset_closedBall hw.1⟩
+  exact (closure_minimal h2 (h.finite_inter_closedBall z 1).isClosed h1).1
+
 /-- Weak separation in terms of distances: `|λ - λ'| ≥ c e^{-α |Im λ|}` for `λ ≠ λ'`. -/
 theorem isWeaklySeparated_iff :
     IsWeaklySeparated Λ ↔ ∃ α c : ℝ, 0 < α ∧ 0 < c ∧

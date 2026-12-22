@@ -14,12 +14,26 @@ theorem lemma3 (h : IsInterpolation Λ) :
       (∀ w ∈ Λ, f w = 0) ∧ ∀ d : ℝ, 0 < d → d ≤ 1 → (∀ w ∈ Λ, d ≤ ‖z₀ - w‖) →
         ∀ z : ℂ, ‖f z‖ * Real.exp (-C * |z.im|) ≤ B * Real.exp (C * |z₀.im|) / d
 
+/-- Lemma 3 with decay in `Im z₀`: the exponent `-C₂ |Im z₀|` is possible for every `C₂`, but the
+constant `C₁` of the bound in `z` is then greater than `C₂`. -/
+theorem lemma3_two_constants (h : IsInterpolation Λ) {C₂ : ℝ} (hC₂ : 0 < C₂) :
+    ∃ B C₁ : ℝ, 0 < B ∧ 0 < C₁ ∧ ∀ z₀ : ℂ, z₀ ∉ Λ → ∃ f : ℂ → ℂ, MemB f ∧ f z₀ = 1 ∧
+      (∀ w ∈ Λ, f w = 0) ∧ ∀ d : ℝ, 0 < d → d ≤ 1 → (∀ w ∈ Λ, d ≤ ‖z₀ - w‖) →
+        ∀ z : ℂ, ‖f z‖ * Real.exp (-C₁ * |z.im|) ≤ B * Real.exp (-C₂ * |z₀.im|) / d
+
 /-- Lemma 3 as printed, with the bound `B e^{-C |Im z₀|} / d(z₀, Λ)`, is false: take `Λ = {0}` and
-`z₀ → ∞` on the real line. -/
+`z₀ → ∞` on the real line.  This concerns the factor `d(z₀, Λ)`; for the exponent see
+`lemma3_printed_sign_false`. -/
 theorem lemma3_printed_false :
     ∃ Λ : Set ℂ, IsInterpolation Λ ∧ ¬ ∃ B C : ℝ, 0 < B ∧ 0 < C ∧ ∀ z₀ : ℂ, z₀ ∉ Λ →
       ∃ f : ℂ → ℂ, MemB f ∧ f z₀ = 1 ∧ (∀ w ∈ Λ, f w = 0) ∧
         ∀ z : ℂ, ‖f z‖ * Real.exp (-C * |z.im|) ≤ B * Real.exp (-C * |z₀.im|) / infDist z₀ Λ
+
+/-- **Lemma 4** (p. 6) as printed, for all small `δ`; here `ε` may depend on `Λ` and `δ`. -/
+theorem IsInterpolation.exists_lemma4 (h : IsInterpolation Λ) :
+    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₀ → ∃ F : ℂ → ℂ, MemB F ∧ F 0 = 0 ∧
+      ∃ ε : ℝ, 0 < ε ∧ (∀ w ∈ Λ, δ ≤ ‖w‖ → ε ≤ ‖F w‖) ∧
+        ∀ w ∈ Λ, ‖w‖ < δ → ε * ‖w‖ ≤ ‖F w‖
 
 /-- **Theorem 2** (p. 6): a weakly separated union of two interpolation sequences for `𝓑` is an
 interpolation sequence for `𝓑`. -/
@@ -35,6 +49,13 @@ Let `z₀ ∉ Λ`, `y = |Im z₀|`. If `Λ = ∅`, `f = 1`. Otherwise `Λ` is cl
 2. For `w ∈ Λ`: `|F(w - z₀)| ≥ c min(δ, |w - z₀|) ≥ c δ D` (as `δ, D ≤ 1`). Put `v_w = 1/F(w - z₀)`, `|v_w| ≤ K_v := e^{αy}/(c c₁ D)`. By stable interpolation there is `G ∈ 𝓑`, `G = v` on `Λ`, `|G(z)| ≤ M K_v e^{σ|Im z|}`.
 3. `f(z) = 1 - F(z - z₀) G(z)`. `f(z₀) = 1`, `f = 0` on `Λ`, and `|f(z)| ≤ 1 + K e^{π|Im z| + πy} M K_v e^{σ|Im z|} ≤ (1 + KM/(c c₁)) e^{(π + σ)|Im z|} e^{(π+α)y}/D`.
 So `B = 1 + KM/(c c₁)`, `C = π + σ + α`. The paper translates `Λ` and applies the case `z₀ = 0` to `Λ - z₀`; translating only `F` avoids the constants of `Λ - z₀`.
+
+**`lemma3_two_constants`.** Multiply the `f` of `lemma3` by `e^{±i(C + C₂)(z - z₀)}`, with the sign for which `|e^{…}| = e^{-(C+C₂)(|Im z₀| ∓ Im z)} ≤ e^{(C+C₂)(|Im z| - |Im z₀|)}`.
+
+**`lemma3_printed_sign_false`** (file `PrintedLemma3.lean`, after M12). `Λ = {2^k i}` is interpolating (subset of the example), `z₀ = 2^k i + 1`, `d(z₀, Λ) = 1`. In `D(2^k i, 2^k) ⊂ ℍ` the function `g(z) = f(z) e^{iC(z - 2^k i)}` is bounded by
+`B e^{-C 2^k} e^{C Im z} e^{-C Im z + C 2^k} = B`, vanishes at the centre and `|g(z₀)| = 1`. Schwarz's lemma gives `1 ≤ B/2^k`, false for large `k`.
+
+**`exists_lemma4`.** `lemma4` with `δ₀ = min(1/20, c₀ e^{-α}/10)`, `ε = c δ`.
 
 **`lemma3_printed_false`.** `Λ = {0}` is interpolating (constants). For `z₀ = n ∈ ℕ`, `n ≥ 1`, the printed bound at `z = z₀` says `1 ≤ B/n`: false for `n > B`.
 

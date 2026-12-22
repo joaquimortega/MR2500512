@@ -5,6 +5,17 @@ File `BernsteinAlgebra/WeakSeparation.lean`. Depends on: M01. Paper: p. 4, Lemma
 ```lean
 variable {Λ : Set ℂ}
 
+theorem IsDiscreteSeq.finite_inter_closedBall (h : IsDiscreteSeq Λ) (z : ℂ) (r : ℝ) :
+    (Λ ∩ closedBall z r).Finite
+
+theorem IsDiscreteSeq.countable (h : IsDiscreteSeq Λ) : Λ.Countable
+
+theorem IsDiscreteSeq.mono {Λ' : Set ℂ} (h : IsDiscreteSeq Λ) (hΛ : Λ' ⊆ Λ) :
+    IsDiscreteSeq Λ'
+
+/-- A discrete sequence is a closed set. -/
+theorem IsDiscreteSeq.isClosed (h : IsDiscreteSeq Λ) : IsClosed Λ
+
 /-- Weak separation in terms of distances: `|λ - λ'| ≥ c e^{-α |Im λ|}` for `λ ≠ λ'`. -/
 theorem isWeaklySeparated_iff :
     IsWeaklySeparated Λ ↔ ∃ α c : ℝ, 0 < α ∧ 0 < c ∧
@@ -37,6 +48,8 @@ theorem HasGeneratingFunction.hasPeakFunctions (h : HasGeneratingFunction Λ) :
 ```
 
 ## Proofs
+**Discrete sequences.** `Λ ∩ closedBall z r ⊆ Λ ∩ closedBall 0 (|z| + r)`; `Λ` is a countable union of finite sets; near each point `Λ` is finite, so it is closed.
+
 **`isWeaklySeparated_iff`.** (⇒) If the discs of radii `δ_λ = ε e^{-α|Im λ|}` are disjoint, then `λ' ∉ D_λ`, so `|λ - λ'| ≥ δ_λ`. (⇐) Take `ε = c/2`. If `D_λ ∩ D_{λ'} ∋ ζ` with `λ ≠ λ'` then
 `|λ - λ'| < (c/2)(e^{-α|Im λ|} + e^{-α|Im λ'|}) ≤ c max(…)`; but the hypothesis for `(λ, λ')` and for `(λ', λ)` gives `|λ - λ'| ≥ c max(…)`.
 

@@ -3,8 +3,6 @@ File `BernsteinAlgebra/SineType.lean`. Depends on: M01; vendored `OrtegaCerdaSei
 
 ## Statements
 ```lean
-variable {Λ : Set ℂ}
-
 /-- Uniform form of the estimate of the perturbed product: if the zeros `k ∈ ℤ` of `sin (π z)` are
 moved to `k + i η_k`, `|η_k| ≤ 1/2`, there is an entire function with these zeros and
 `c e^{π |Im z|} min(1, dist(z, zeros)) ≤ |F(z)| ≤ K e^{π |Im z|}`, where `c` and `K` do not

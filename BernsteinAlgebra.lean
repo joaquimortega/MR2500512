@@ -7,6 +7,7 @@ public import BernsteinAlgebra.Counting
 public import BernsteinAlgebra.Defs
 public import BernsteinAlgebra.Example
 public import BernsteinAlgebra.Multiplier
+public import BernsteinAlgebra.PrintedLemma3
 public import BernsteinAlgebra.Necessity
 public import BernsteinAlgebra.SineType
 public import BernsteinAlgebra.Sufficiency

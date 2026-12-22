@@ -64,8 +64,8 @@ status:
   scope: >-
     Everything the paper proves, and the quoted results that its proofs use, without literature
     hypotheses. Not formalized: quoted facts and remarks that no proof uses (NOTEBOOK.md, section 5).
-    969 lines in BernsteinAlgebra/ (13 files), and 16 900 lines of vendored files; no sorry, axiom or
-    native_decide; no linter warning with the Mathlib standard set; 19 theorems checked by lake comparator.
+    1286 lines in BernsteinAlgebra/ (14 files), and 16 900 lines of vendored files; no sorry, axiom or
+    native_decide; no linter warning with the Mathlib standard set; 21 theorems checked by lake comparator.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -106,8 +106,20 @@ status:
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
       literature_dependencies: []
+    - declaration: "BernsteinAlgebra.lemma3_two_constants"
+      file: "BernsteinAlgebra/Union.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
     - declaration: "BernsteinAlgebra.lemma3_printed_false"
       file: "BernsteinAlgebra/Union.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BernsteinAlgebra.lemma3_printed_sign_false"
+      file: "BernsteinAlgebra/PrintedLemma3.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
@@ -216,7 +228,7 @@ fidelity:
   divergences: >-
     Sequences are sets of points (without repetition), and "discrete" means that every bounded set contains
     finitely many of them. Lemma 3 (ii) is stated with e^(C|Im z0|) / min(1, d(z0, Λ)); the printed form is
-    false. Lemma 4 has explicit constants. Theorem B does not need that the real line is free of points of
+    false (lemma3_printed_false, lemma3_printed_sign_false). Lemma 4 has explicit constants. Theorem B does not need that the real line is free of points of
     the sequence. The upper density is a supremum of upper limits. The distance in the quoted theorem of
     [OS99] is that of [OS99]. The list of changes in the proofs is in NOTEBOOK.md, section 2.
 

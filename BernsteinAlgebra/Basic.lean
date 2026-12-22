@@ -102,6 +102,28 @@ theorem IsInterpolation.mono {Λ' : Set ℂ} (h : IsInterpolation Λ) (hΛ : Λ'
     IsInterpolation Λ' := by
   sorry
 
+/-- The restriction to `Λ` maps `𝓑` into the space of admissible values (p. 2). -/
+theorem MemB.isAdmissible (hf : MemB f) (Λ : Set ℂ) : IsAdmissible Λ f := by
+  obtain ⟨-, A, B, -, hB, h⟩ := hf
+  refine ⟨B, hB, Real.exp A, fun w _ ↦ ?_⟩
+  calc _ ≤ Real.exp (A + B * |w.im|) * Real.exp (-B * |w.im|) := by gcongr; exact h w
+    _ = _ := by rw [← Real.exp_add]; congr 1; ring
+
+/-- Interpolation is invariant under translations (p. 6). -/
+theorem IsInterpolation.image_add (h : IsInterpolation Λ) (a : ℂ) :
+    IsInterpolation ((fun w ↦ w + a) '' Λ) := by
+  rintro v ⟨C, hC, M, hM⟩
+  obtain ⟨f, hf, hv⟩ := h (fun w ↦ v (w + a)) ⟨C, hC, M * Real.exp (C * |a.im|), fun w hw ↦ by
+    have h1 := hM _ ⟨w, hw, rfl⟩
+    have h2 : |(w + a).im| ≤ |w.im| + |a.im| := by rw [add_im]; exact abs_add_le _ _
+    calc ‖v (w + a)‖ * Real.exp (-C * |w.im|)
+        ≤ ‖v (w + a)‖ * (Real.exp (-C * |(w + a).im|) * Real.exp (C * |a.im|)) := by
+          rw [← Real.exp_add]; gcongr; nlinarith
+      _ ≤ _ := by rw [← mul_assoc]; gcongr⟩
+  refine ⟨_, hf.comp_sub a, ?_⟩
+  rintro _ ⟨w, hw, rfl⟩
+  simpa using hv w hw
+
 /-- The symmetry `z ↦ -z`, which exchanges the two half-planes. -/
 theorem IsInterpolation.neg (h : IsInterpolation Λ) : IsInterpolation (-Λ) := by
   sorry

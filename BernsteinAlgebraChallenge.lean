@@ -64,7 +64,8 @@ def maxCount (Λ : Set ℂ) (A r : ℝ) : ℝ≥0∞ :=
   ⨆ t : ℝ, ((Λ ∩ {z : ℂ | t < z.re ∧ z.re < t + r ∧ |z.im| < A}).encard : ℝ≥0∞)
 
 /-- The upper density `D⁺(Λ) = lim_{A → ∞} lim_{r → ∞} n_A^+(r) / r` (p. 3).  The function is
-monotone in `A`, so the outer limit is a supremum; the inner one is an upper limit. -/
+monotone in `A`, so the outer limit is a supremum; the inner one is an upper
+limit (for separated sequences the limit exists, because `n_A^+` is subadditive). -/
 def upperDensity (Λ : Set ℂ) : ℝ≥0∞ :=
   ⨆ A : ℝ, Filter.limsup (fun r : ℝ ↦ maxCount Λ A r / ENNReal.ofReal r) Filter.atTop
 
@@ -266,15 +267,13 @@ run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
 
 section
 
-open MeasureTheory Metric Set Complex Filter Topology
+open MeasureTheory Metric Set Complex Filter Topology OCS
 
-open scoped ENNReal NNReal ComplexConjugate Pointwise
+open scoped ENNReal NNReal
 
 @[expose] public noncomputable section
 
 namespace BernsteinAlgebra
-
-variable {Λ : Set ℂ}
 
 /-- **Lemma 4** (p. 6), quantitative form.  There are absolute constants `c, K > 0` such that, if
 the points of `Λ` in the strip `|Im z| < 1` are at mutual distances `≥ 10 δ`, `0 < δ ≤ 1/20`, then
@@ -317,8 +316,17 @@ theorem lemma3 (h : IsInterpolation Λ) :
         ∀ z : ℂ, ‖f z‖ * Real.exp (-C * |z.im|) ≤ B * Real.exp (C * |z₀.im|) / d := by
   sorry
 
+/-- Lemma 3 with decay in `Im z₀`: the exponent `-C₂ |Im z₀|` is possible for every `C₂`, but the
+constant `C₁` of the bound in `z` is then greater than `C₂`. -/
+theorem lemma3_two_constants (h : IsInterpolation Λ) {C₂ : ℝ} (hC₂ : 0 < C₂) :
+    ∃ B C₁ : ℝ, 0 < B ∧ 0 < C₁ ∧ ∀ z₀ : ℂ, z₀ ∉ Λ → ∃ f : ℂ → ℂ, MemB f ∧ f z₀ = 1 ∧
+      (∀ w ∈ Λ, f w = 0) ∧ ∀ d : ℝ, 0 < d → d ≤ 1 → (∀ w ∈ Λ, d ≤ ‖z₀ - w‖) →
+        ∀ z : ℂ, ‖f z‖ * Real.exp (-C₁ * |z.im|) ≤ B * Real.exp (-C₂ * |z₀.im|) / d := by
+  sorry
+
 /-- Lemma 3 as printed, with the bound `B e^{-C |Im z₀|} / d(z₀, Λ)`, is false: take `Λ = {0}` and
-`z₀ → ∞` on the real line. -/
+`z₀ → ∞` on the real line.  This concerns the factor `d(z₀, Λ)`; for the exponent see
+`lemma3_printed_sign_false`. -/
 theorem lemma3_printed_false :
     ∃ Λ : Set ℂ, IsInterpolation Λ ∧ ¬ ∃ B C : ℝ, 0 < B ∧ 0 < C ∧ ∀ z₀ : ℂ, z₀ ∉ Λ →
       ∃ f : ℂ → ℂ, MemB f ∧ f z₀ = 1 ∧ (∀ w ∈ Λ, f w = 0) ∧
@@ -352,7 +360,9 @@ namespace BernsteinAlgebra
 variable {Λ : Set ℂ}
 
 /-- **Theorem B** (p. 4).  A discrete sequence `Λ` is an interpolation sequence for `𝓑` if and only
-if it satisfies conditions (i) and (ii).  The assumption `Λ ∩ ℝ = ∅` of the paper is not needed. -/
+if it satisfies conditions (i) and (ii).  The assumption `Λ ∩ ℝ = ∅` of the paper is not
+needed.  Discreteness cannot be omitted: for `Λ = {1/n}` both conditions hold with the
+conventions of Lean for integrals that diverge. -/
 theorem theoremB (h : IsDiscreteSeq Λ) :
     IsInterpolation Λ ↔ ConditionI Λ ∧ ConditionII Λ := by
   sorry
@@ -389,9 +399,43 @@ theorem sum_abs_im_dyadicExample :
           ENNReal.ofReal (C * (r * Real.log r)) := by
   sorry
 
+/-- The two-sided Carleson condition fails for the example (p. 4). -/
+theorem not_isTwoSidedCarleson_dyadicExample : ¬ IsTwoSidedCarleson dyadicExample := by
+  sorry
+
 /-- The example is not interpolating for any Bernstein space `B_σ` (p. 4). -/
 theorem not_isBernsteinInterpolating_dyadicExample {σ : ℝ} (hσ : 0 < σ) :
     ¬ IsBernsteinInterpolating σ dyadicExample := by
+  sorry
+
+/-- There are interpolation sequences for `𝓑` that are not interpolating for any `B_σ` (p. 4). -/
+theorem exists_isInterpolation_not_isBernsteinInterpolating :
+    ∃ Λ : Set ℂ, IsInterpolation Λ ∧ ∀ σ : ℝ, 0 < σ → ¬ IsBernsteinInterpolating σ Λ := by
+  sorry
+
+end BernsteinAlgebra
+
+end
+
+end
+
+run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
+
+section
+
+open Metric Set Complex
+
+@[expose] public noncomputable section
+
+namespace BernsteinAlgebra
+
+/-- The printed exponent in Lemma 3 (ii) is false also with `min (1, d(z₀, Λ))`: take
+`Λ = {2^k i}` and `z₀ = 2^k i + 1`. -/
+theorem lemma3_printed_sign_false :
+    ∃ Λ : Set ℂ, IsInterpolation Λ ∧ ¬ ∃ B C : ℝ, 0 < B ∧ 0 < C ∧ ∀ z₀ : ℂ, z₀ ∉ Λ →
+      ∃ f : ℂ → ℂ, MemB f ∧ f z₀ = 1 ∧ (∀ w ∈ Λ, f w = 0) ∧
+        ∀ z : ℂ, ‖f z‖ * Real.exp (-C * |z.im|) ≤
+          B * Real.exp (-C * |z₀.im|) / min 1 (infDist z₀ Λ) := by
   sorry
 
 end BernsteinAlgebra

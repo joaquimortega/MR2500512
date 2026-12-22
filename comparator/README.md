@@ -5,7 +5,7 @@ exactly as in `BernsteinAlgebraChallenge`, with the same definitions, that it us
 
 | File | Role |
 |---|---|
-| `../BernsteinAlgebraChallenge.lean` | **The self-contained file with the main results**: imports only `Mathlib`, contains the definitions and the 19 main statements with `sorry`. Generated. |
+| `../BernsteinAlgebraChallenge.lean` | **The self-contained file with the main results**: imports only `Mathlib`, contains the definitions and the 21 main statements with `sorry`. Generated. |
 | `challenge.json` | The list of theorems. |
 | `../BernsteinAlgebraSolution.lean` | Imports the project. |
 | `config.json`, `last_run.log` | Configuration (generated) and log of the last run. |

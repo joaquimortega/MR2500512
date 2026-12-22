@@ -15,7 +15,8 @@ X. Massaneda, J. Ortega-Cerdà, *Interpolation sequences for the Bernstein algeb
 | M09 | `Multiplier` | `G`, `B`, `φ`, `Ψ`, the multiplier `h`, `F = hG` | M06, V |
 | M10 | `BlaschkeLower` | lower bound of `B` on the circles `∂D_λ` | M06, M09, V |
 | M11 | `Sufficiency` | Theorem B | M02–M10 |
-| M12 | `Example` | the example `{2^k(n + i)}` | M08, M11 |
+| M12 |
+| M13 | `PrintedLemma3` | the exponent printed in Lemma 3 is false (proof in M05) | M12 | `Example` | the example `{2^k(n + i)}` | M08, M11 |
 
 V = `OrtegaCerdaSeip/`, vendored from the formalization of [OS99] (MR1682065): Theorem 1 (sufficiency; necessity of separation and of the Carleson condition), Lemma 3, Montel, Phragmén–Lindelöf, canonical and Blaschke products.
 

@@ -5,14 +5,6 @@ File `BernsteinAlgebra/Counting.lean`. Depends on: M02. Paper: pp. 3, 4, 8.
 ```lean
 variable {Λ : Set ℂ}
 
-theorem IsDiscreteSeq.finite_inter_closedBall (h : IsDiscreteSeq Λ) (z : ℂ) (r : ℝ) :
-    (Λ ∩ closedBall z r).Finite
-
-theorem IsDiscreteSeq.countable (h : IsDiscreteSeq Λ) : Λ.Countable
-
-theorem IsDiscreteSeq.mono {Λ' : Set ℂ} (h : IsDiscreteSeq Λ) (hΛ : Λ' ⊆ Λ) :
-    IsDiscreteSeq Λ'
-
 /-- `N_Λ(λ, r) = ∑_{λ' ∈ Λ, 0 < |λ - λ'| ≤ r} log (r / |λ - λ'|) + log r` for `λ ∈ Λ`. -/
 theorem integratedCountingFun_eq_sum (h : IsDiscreteSeq Λ) {a : ℂ} (ha : a ∈ Λ) {r : ℝ}
     (hr : 0 < r) :
