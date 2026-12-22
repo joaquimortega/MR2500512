@@ -599,16 +599,17 @@ private theorem exists_abs_log_norm_multF_sub_le {m : ℝ → ℝ} {a b : ℝ} (
 
 /-- **Estimate (2)–(3) for `F̃`**: `log|F̃(z)| − U(z) = log min(1, dist(z, Γ̃)) + O(1)` off
 `Γ ∪ Γ̃` (from `multF_estimate_two`, `log_norm_multF_sub_multU_eq_multG`, `norm_multG_le` and a
-first-order estimate of `log|F̃/F|`, `HAPerturb.lean`). -/
+first-order estimate of `log|F̃/F|`, `HAPerturb.lean`).  The constant does not depend on `δ`. -/
 theorem exists_abs_log_norm_perturbedF_sub_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
-    {δ : ℝ → ℝ} (hδ : ∀ t, |δ t| ≤ 1 / 2) (C : ℝ) :
-    ∃ K : ℝ, ∀ z : ℂ, z ∉ multGammaC m → z ∉ perturbedGammaC m δ →
+    (C : ℝ) :
+    ∃ K : ℝ, ∀ δ : ℝ → ℝ, (∀ t, |δ t| ≤ 1 / 2) →
+      ∀ z : ℂ, z ∉ multGammaC m → z ∉ perturbedGammaC m δ →
       |Real.log ‖perturbedF m C δ z‖ - multU m C z -
           Real.log (min 1 (infDist z (perturbedGammaC m δ)))| ≤ K := by
   obtain ⟨KF, hKF⟩ := exists_abs_log_norm_multF_sub_le hw C
-  obtain ⟨Ke, hKe⟩ := exists_abs_tsum_log_norm_sub_le hw hδ
+  obtain ⟨Ke, hKe⟩ := exists_abs_tsum_log_norm_sub_le hw
   have hsum := summable_multBary_inv_sq hw
-  refine ⟨KF + Ke + 1 / 8 * ∑' j : ℤ, (multBary m j)⁻¹ ^ 2, fun z hz hz' ↦ ?_⟩
+  refine ⟨KF + Ke + 1 / 8 * ∑' j : ℤ, (multBary m j)⁻¹ ^ 2, fun δ hδ z hz hz' ↦ ?_⟩
   have hg := isGenusOneData_perturbedGammaC hw hδ
   have hg0 := isGenusOneData_multGammaC hw
   have hKFz := hKF z hz
@@ -629,7 +630,7 @@ theorem exists_abs_log_norm_perturbedF_sub_le {m : ℝ → ℝ} {a b : ℝ} (hw 
   rw [multGammaC_eq_range] at hg0 hz hP hKFz
   have hzγ : ∀ j : ℤ, z ≠ (multBary m j : ℂ) := fun j h ↦ hz ⟨j, h.symm⟩
   have hzp : ∀ j : ℤ, z ≠ pertPt m δ j := fun j h ↦ hz' ⟨j, h.symm⟩
-  obtain ⟨hes, heK⟩ := hKe z hzγ hzp
+  obtain ⟨hes, heK⟩ := hKe δ hδ z hzγ hzp
   have heK' : |(∑' j : ℤ, (Real.log ‖z - pertPt m δ j‖ - Real.log ‖z - (multBary m j : ℂ)‖)) -
       Real.log (min 1 (infDist z (range (pertPt m δ)))) +
       Real.log (min 1 (infDist z (range fun j : ℤ ↦ (multBary m j : ℂ))))| ≤ Ke := heK
@@ -673,7 +674,8 @@ theorem exists_abs_log_norm_perturbedF_sub_le {m : ℝ → ℝ} {a b : ℝ} (hw 
 theorem exists_norm_perturbedF_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
     {δ : ℝ → ℝ} (hδ : ∀ t, |δ t| ≤ 1 / 2) (C : ℝ) :
     ∃ K : ℝ, ∀ z : ℂ, z ∉ multGammaC m → ‖perturbedF m C δ z‖ ≤ K * Real.exp (multU m C z) := by
-  obtain ⟨K, hK⟩ := exists_abs_log_norm_perturbedF_sub_le hw hδ C
+  obtain ⟨K, hK⟩ := exists_abs_log_norm_perturbedF_sub_le hw C
+  replace hK := hK δ hδ
   refine ⟨Real.exp K, fun z hz ↦ ?_⟩
   have hg := isGenusOneData_perturbedGammaC hw hδ
   by_cases hz' : z ∈ perturbedGammaC m δ
@@ -696,7 +698,8 @@ theorem exists_norm_perturbedF_ge {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeig
     {δ : ℝ → ℝ} (hδ : ∀ t, |δ t| ≤ 1 / 2) (C : ℝ) {d : ℝ} (hd : 0 < d) :
     ∃ c : ℝ, 0 < c ∧ ∀ z : ℂ, z ∉ multGammaC m → (∀ γ ∈ perturbedGammaC m δ, d ≤ ‖z - γ‖) →
       c * Real.exp (multU m C z) ≤ ‖perturbedF m C δ z‖ := by
-  obtain ⟨K, hK⟩ := exists_abs_log_norm_perturbedF_sub_le hw hδ C
+  obtain ⟨K, hK⟩ := exists_abs_log_norm_perturbedF_sub_le hw C
+  replace hK := hK δ hδ
   refine ⟨min 1 d * Real.exp (-K), by positivity, fun z hz hzd ↦ ?_⟩
   have hg := isGenusOneData_perturbedGammaC hw hδ
   have hz' : z ∉ perturbedGammaC m δ := fun h ↦ by

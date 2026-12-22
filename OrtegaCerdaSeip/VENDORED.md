@@ -53,3 +53,7 @@ Ported from Lean v4.36.0 to v4.37.0-rc2: module headers (`module`, `public impor
 numeric projections `.1`/`.2` replaced by the named ones (new linter); one line rewrapped in `Products/BlaschkeCarleson.lean`.
 No statement or definition changed as a term; the only textual change in one is `a.2` to `a.property` in `conjEquivOfSymm`
 (`Products/Canonical.lean`).
+
+## Change of two statements in this project
+`exists_abs_tsum_log_norm_sub_le` (`Sufficiency/HAPerturb.lean`) and `exists_abs_log_norm_perturbedF_sub_le` (`Sufficiency/HA.lean`) are stated with the constant
+before the perturbation `δ` (`∃ K, ∀ δ, …` instead of `∀ δ, ∃ K, …`). The proofs are the same: they already gave such a constant. Lemma 4 of the paper needs it.

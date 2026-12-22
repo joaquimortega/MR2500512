@@ -645,10 +645,9 @@ private theorem near_part_of_lt_three (hw : IsMultWeight m a b) (hδ : ∀ t, |�
 end Assembly
 
 /-- **The perturbation changes `log|F|` by the expected amount** (blueprint Lemma 1.9, the
-geometric part). -/
-theorem exists_abs_tsum_log_norm_sub_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
-    {δ : ℝ → ℝ} (hδ : ∀ t, |δ t| ≤ 1 / 2) :
-    ∃ K : ℝ, ∀ z : ℂ,
+geometric part).  The constant does not depend on the perturbation. -/
+theorem exists_abs_tsum_log_norm_sub_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
+    ∃ K : ℝ, ∀ δ : ℝ → ℝ, (∀ t, |δ t| ≤ 1 / 2) → ∀ z : ℂ,
       (∀ j : ℤ, z ≠ (multBary m j : ℂ)) →
       (∀ j : ℤ, z ≠ (multBary m j : ℂ) + (δ (multBary m j) : ℂ) * I) →
       Summable (fun j : ℤ ↦ Real.log ‖z - ((multBary m j : ℂ) + (δ (multBary m j) : ℂ) * I)‖ -
@@ -668,7 +667,7 @@ theorem exists_abs_tsum_log_norm_sub_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMu
     positivity
   refine ⟨2 * (1 / (2 * (a / b ^ 2 / 2) ^ 2) * (Real.pi / 2) + 1 / (a / b ^ 2 / 2) * (Real.pi / 2))
     + ((2 * M + 1) + 2 * ((2 * M + 1) *
-      (Real.log (((M : ℝ) + 1) / a + 4) + |Real.log (a / b ^ 2 / 2)|))), fun z hz1 hz2 ↦ ?_⟩
+      (Real.log (((M : ℝ) + 1) / a + 4) + |Real.log (a / b ^ 2 / 2)|))), fun δ hδ z hz1 hz2 ↦ ?_⟩
   change Summable (logDiff m δ z) ∧
     |∑' j, logDiff m δ z j - Real.log (min 1 (infDist z (range (pertPt m δ)))) +
       Real.log (min 1 (infDist z (range fun j : ℤ ↦ (multBary m j : ℂ))))| ≤ _
