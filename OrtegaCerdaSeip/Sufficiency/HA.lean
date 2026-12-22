@@ -116,13 +116,13 @@ theorem exists_suffParams {τ : ℝ} (hτ : 0 < τ) {Λ : Set ℂ} (hC : IsTwoSi
         ∑' w : ↥(Λ ∩ {v : ℂ | |v.im| < A}),
           ENNReal.ofReal (poissonKer (|(w : ℂ).im| + R) (w : ℂ).re t) := by
       refine tsum_congr fun w ↦ ?_
-      have hw : |(w : ℂ).im| < A := w.2.2
+      have hw : |(w : ℂ).im| < A := w.property.2
       simp only [hf, liftHeight, hw, ↓reduceIte]
     have h3 : ∑' w : ↥(Λ ∩ {v : ℂ | A ≤ |v.im|}), ENNReal.ofReal (f w) =
         ∑' w : ↥(Λ ∩ {v : ℂ | A ≤ |v.im|}),
           ENNReal.ofReal (poissonKer |(w : ℂ).im| (w : ℂ).re t) := by
       refine tsum_congr fun w ↦ ?_
-      have hw : ¬ |(w : ℂ).im| < A := not_lt.mpr w.2.2
+      have hw : ¬ |(w : ℂ).im| < A := not_lt.mpr w.property.2
       simp only [hf, liftHeight, hw, ↓reduceIte, add_zero]
     rw [h2, h3] at h1
     refine h1.trans ((add_le_add (hlow R le_rfl t) (hhigh t)).trans ?_)
