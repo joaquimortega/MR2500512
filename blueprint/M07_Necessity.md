@@ -72,3 +72,13 @@ With `t = ρ²`, `1 - t ≤ log(1/t)` and `1 - ρ² = 4 Im λ Im w/|λ - conj w|
 Total: `4K + 1`.
 
 **`conditionII`.** Apply the previous lemma to `Λ` and to `-Λ` (peak functions `f_λ(-z)`), and pass from finite sums to the `ℝ≥0∞`-valued sum (`ENNReal.tsum_le_of_sum_range_le`/`ENNReal.tsum_eq_iSup_sum`), splitting `|Im w| > 1` in `Im w > 1` and `Im w < -1`.
+
+## Implementation notes
+* `sum_log_le_of_jensen`: the direct route, removing one zero at a time (private `norm_mul_prod_div_le`, `dslope` and the maximum principle).
+  SIMPLIFICATION: the points of `s` on the circle need not be dropped first. The hypothesis `‖a - w‖ ≤ r` in `hs` is not needed (a zero outside
+  the disc only contributes a negative term); the frozen statement keeps it.
+* The estimate `4 Im λ ∑ Im w / |λ - conj w|² ≤ 2 K (Im λ + 1)` is the private `exists_sum_im_mul_div_le`, used by both `isBlaschkeSeq_upper`
+  and `exists_sum_im_div_le`.
+* `isBlaschkeSeq_upper`: SIMPLIFICATION: one first shows that `∑ Im w / (1 + |w|²)` converges, via `|a - conj w|² ≤ 2 (1 + |a|²)(1 + |w|²)`;
+  discreteness is only used for the finitely many `w` with `|w| < 1`.
+* `exists_sum_upper_le`: SIMPLIFICATION: the point `a` closest to `x` is taken in the finite set `s`, not in `Λ`; discreteness is not needed.
