@@ -11,7 +11,7 @@ exec 9>/tmp/MR2500512-merge.lock; flock 9
 echo "== files changed:"; git diff --stat main...$prefix/$t | tail -n +1
 if git diff --name-only main...$prefix/$t | grep -qE '^(literature|fixed)'; then
   echo "REFUSED: branch touches literature/ or fixed/"; exit 1; fi
-git merge -q --squash $prefix/$t
+git merge -q --squash $prefix/$t || { echo "CONFLICT: resolve by hand"; git status --short; exit 1; }
 git commit -q -m "$msg
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
