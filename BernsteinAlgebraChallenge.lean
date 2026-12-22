@@ -52,6 +52,22 @@ def IsBernsteinInterpolating (σ : ℝ) (Λ : Set ℂ) : Prop :=
   ∀ v : ℂ → ℂ, (∃ M : ℝ, ∀ w ∈ Λ, ‖v w‖ * Real.exp (-σ * |w.im|) ≤ M) →
     ∃ f : ℂ → ℂ, MemBernsteinSpace σ f ∧ ∀ w ∈ Λ, f w = v w
 
+/-- The *two-sided Carleson condition* (p. 2): `∑_{λ ∈ D ∩ Λ} |Im λ| ≤ C r(D)` for the discs `D`
+centred on the real axis. -/
+def IsTwoSidedCarleson (Λ : Set ℂ) : Prop :=
+  ∃ C : ℝ≥0, ∀ x r : ℝ, 0 < r →
+    ∑' w : ↥(Λ ∩ ball (x : ℂ) r), ENNReal.ofReal |(w : ℂ).im| ≤ C * ENNReal.ofReal r
+
+/-- `n_A^+(r)`: the maximal number of points of `Λ` in a rectangle `{t < x < t + r, |y| < A}`
+(p. 3). -/
+def maxCount (Λ : Set ℂ) (A r : ℝ) : ℝ≥0∞ :=
+  ⨆ t : ℝ, ((Λ ∩ {z : ℂ | t < z.re ∧ z.re < t + r ∧ |z.im| < A}).encard : ℝ≥0∞)
+
+/-- The upper density `D⁺(Λ) = lim_{A → ∞} lim_{r → ∞} n_A^+(r) / r` (p. 3).  The function is
+monotone in `A`, so the outer limit is a supremum; the inner one is an upper limit. -/
+def upperDensity (Λ : Set ℂ) : ℝ≥0∞ :=
+  ⨆ A : ℝ, Filter.limsup (fun r : ℝ ↦ maxCount Λ A r / ENNReal.ofReal r) Filter.atTop
+
 /-- Condition (c) of Theorem A: there are peak functions `f_λ ∈ 𝓑` with `f_λ(λ') = δ_{λλ'}` and
 `sup_z |f_λ(z)| e^{-C |Im z|} ≤ A e^{B |Im λ|}`, with `A, B, C > 0` independent of `λ`. -/
 def HasPeakFunctions (Λ : Set ℂ) : Prop :=
@@ -156,17 +172,20 @@ namespace BernsteinAlgebra
 
 variable {Λ : Set ℂ} {f : ℂ → ℂ} {σ : ℝ}
 
-/-- The two descriptions of `B_σ`: `sup |f| e^{-σ |Im z|} < ∞`, and exponential type at most `σ`
-with `f` bounded on `ℝ`. -/
-theorem memBernsteinSpace_iff (hσ : 0 ≤ σ) : MemBernsteinSpace σ f ↔ OCS.MemBernstein σ f := by
+/-- `𝓑` is the space of the entire functions of exponential type that are bounded on the real line
+(p. 1). -/
+theorem memB_iff_exponentialType :
+    MemB f ↔ Differentiable ℂ f ∧ (∃ K τ : ℝ, ∀ z : ℂ, ‖f z‖ ≤ K * Real.exp (τ * ‖z‖)) ∧
+      ∃ M : ℝ, ∀ x : ℝ, ‖f x‖ ≤ M := by
   sorry
 
 /-- The statement quoted on pp. 2–3 is false with the distance `ρ(z, ζ) = |z - ζ| / (1 + |z - ζ|)`
 printed there: there is a sequence that is `ρ`-separated, satisfies the two-sided Carleson
-condition, has upper density `0`, and is not interpolating for any `B_σ` (the points `2^k i`, `2^k i + 1`). -/
+condition, has upper density `0`, and is not interpolating for any `B_σ` (the points `2^k i`,
+`2^k i + 1`). -/
 theorem quoted_theorem_printed_false :
     ∃ Λ : Set ℂ, (∃ δ : ℝ, 0 < δ ∧ ∀ a ∈ Λ, ∀ b ∈ Λ, a ≠ b → δ ≤ ‖a - b‖ / (1 + ‖a - b‖)) ∧
-      OCS.IsTwoSidedCarlesonSeq Λ ∧ OCS.upperDensity Λ = 0 ∧
+      IsTwoSidedCarleson Λ ∧ upperDensity Λ = 0 ∧
       ∀ σ : ℝ, 0 < σ → ¬ IsBernsteinInterpolating σ Λ := by
   sorry
 
