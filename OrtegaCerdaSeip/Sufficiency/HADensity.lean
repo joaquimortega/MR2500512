@@ -284,7 +284,7 @@ theorem ennreal_tsum_poissonKer_low_le {Λ : Set ℂ} {A d d' : ℝ} (hA : 0 < A
         refine tsum_le_tsum fun w ↦ ?_
         refine le_trans ?_ (le_tsum _ (densBlock t L w))
         rw [indicator_of_mem (by simp : (w : ℂ) ∈ {v : ℂ | densBlock t L v = densBlock t L w})]
-        exact ENNReal.ofReal_le_ofReal (poissonKer_le_densBlock hR0 hL w.2.2)
+        exact ENNReal.ofReal_le_ofReal (poissonKer_le_densBlock hR0 hL w.property.2)
     _ = ∑' n : ℕ, ∑' w : S,
           {v : ℂ | densBlock t L v = n}.indicator (fun _ ↦ ENNReal.ofReal (q n)) w :=
         tsum_comm
