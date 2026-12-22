@@ -39,6 +39,18 @@ theorem isInterpolation_of_one_lt_im (h : IsDiscreteSeq Λ) (hup : ∀ w ∈ Λ,
     (hi : ConditionI Λ) (hii : ConditionII Λ) : IsInterpolation Λ := by
   sorry
 
+/-- The sequence `Λ₀` has finite upper density (p. 8). -/
+theorem upperDensity_ne_top_of_abs_im_le_one (hs : ∀ w ∈ Λ, |w.im| ≤ 1) (hi : ConditionI Λ) :
+    upperDensity Λ ≠ ⊤ := by
+  sorry
+
+/-- The sequence `Λ₀` is interpolating for `B_σ` if `σ / π` is greater than its density (p. 8;
+the paper compares the density with `σ`). -/
+theorem isBernsteinInterpolating_of_abs_im_le_one (h : IsDiscreteSeq Λ)
+    (hs : ∀ w ∈ Λ, |w.im| ≤ 1) (hi : ConditionI Λ) {σ : ℝ} (hσ : 0 < σ)
+    (hd : upperDensity Λ < ENNReal.ofReal (σ / Real.pi)) : IsBernsteinInterpolating σ Λ := by
+  sorry
+
 /-- The sequence `Λ₀` is an interpolation sequence, by Theorem 1 of [OS99] (p. 8). -/
 theorem isInterpolation_of_abs_im_le_one (h : IsDiscreteSeq Λ) (hs : ∀ w ∈ Λ, |w.im| ≤ 1)
     (hi : ConditionI Λ) : IsInterpolation Λ := by

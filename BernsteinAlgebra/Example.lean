@@ -44,6 +44,10 @@ theorem sum_abs_im_dyadicExample :
           ENNReal.ofReal (C * (r * Real.log r)) := by
   sorry
 
+/-- The two-sided Carleson condition fails for the example (p. 4). -/
+theorem not_isTwoSidedCarleson_dyadicExample : ¬ IsTwoSidedCarleson dyadicExample := by
+  sorry
+
 /-- The example is not interpolating for any Bernstein space `B_σ` (p. 4). -/
 theorem not_isBernsteinInterpolating_dyadicExample {σ : ℝ} (hσ : 0 < σ) :
     ¬ IsBernsteinInterpolating σ dyadicExample := by

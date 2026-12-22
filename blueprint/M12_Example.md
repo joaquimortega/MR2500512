@@ -21,6 +21,9 @@ theorem sum_abs_im_dyadicExample :
         ∑' w : ↥(dyadicExample ∩ ball (x : ℂ) r), ENNReal.ofReal |(w : ℂ).im| ≤
           ENNReal.ofReal (C * (r * Real.log r))
 
+/-- The two-sided Carleson condition fails for the example (p. 4). -/
+theorem not_isTwoSidedCarleson_dyadicExample : ¬ IsTwoSidedCarleson dyadicExample
+
 /-- The example is not interpolating for any Bernstein space `B_σ` (p. 4). -/
 theorem not_isBernsteinInterpolating_dyadicExample {σ : ℝ} (hσ : 0 < σ) :
     ¬ IsBernsteinInterpolating σ dyadicExample
@@ -54,4 +57,6 @@ The total is `≤ S`. The sum over the subset of `ℂ` is at most the sum over `
 *Lower bound.* If `2^k ≤ r/2` and `|2^k n - x| < r/2` then `|λ - x| < r`. The number of such `n` is `≥ r/2^k - 1 ≥ r/(2 · 2^k)`; so the row contributes `≥ r/2`. The number of rows with `2^k ≤ r/2` is `≥ log₂(r/2) ≥ ½ log₂ r` for `r ≥ 4`.
 So the sum is `≥ (1/(4 log 2)) r log r`.
 
-**`not_isBernsteinInterpolating`.** Otherwise `Λ` satisfies the two-sided Carleson condition (`isBernsteinInterpolating_iff`, `OCS.theorem1_necessity_separated_carleson`): the sum is `≤ C r`. With the lower bound, `c log r ≤ C` for all `r ≥ r₀`: false.
+**`not_isTwoSidedCarleson`.** Otherwise the sum is `≤ C r`. With the lower bound, `c log r ≤ C` for all `r ≥ r₀`: false.
+
+**`not_isBernsteinInterpolating`.** An interpolating sequence for `B_σ` satisfies the two-sided Carleson condition (`isBernsteinInterpolating_iff`, `isTwoSidedCarleson_iff`, `OCS.theorem1_necessity_separated_carleson`).

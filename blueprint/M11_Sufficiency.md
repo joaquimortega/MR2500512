@@ -16,14 +16,24 @@ theorem le_norm_deriv_of_le_on_sphere {F : ℂ → ℂ} (hF : Differentiable ℂ
 theorem isInterpolation_of_one_lt_im (h : IsDiscreteSeq Λ) (hup : ∀ w ∈ Λ, 1 < w.im)
     (hi : ConditionI Λ) (hii : ConditionII Λ) : IsInterpolation Λ
 
+/-- The sequence `Λ₀` has finite upper density (p. 8). -/
+theorem upperDensity_ne_top_of_abs_im_le_one (hs : ∀ w ∈ Λ, |w.im| ≤ 1) (hi : ConditionI Λ) :
+    upperDensity Λ ≠ ⊤
+
+/-- The sequence `Λ₀` is interpolating for `B_σ` if `σ / π` is greater than its density (p. 8;
+the paper compares the density with `σ`). -/
+theorem isBernsteinInterpolating_of_abs_im_le_one (h : IsDiscreteSeq Λ)
+    (hs : ∀ w ∈ Λ, |w.im| ≤ 1) (hi : ConditionI Λ) {σ : ℝ} (hσ : 0 < σ)
+    (hd : upperDensity Λ < ENNReal.ofReal (σ / Real.pi)) : IsBernsteinInterpolating σ Λ
+
 /-- The sequence `Λ₀` is an interpolation sequence, by Theorem 1 of [OS99] (p. 8). -/
 theorem isInterpolation_of_abs_im_le_one (h : IsDiscreteSeq Λ) (hs : ∀ w ∈ Λ, |w.im| ≤ 1)
     (hi : ConditionI Λ) : IsInterpolation Λ
 
 /-- **Theorem B** (p. 4).  A discrete sequence `Λ` is an interpolation sequence for `𝓑` if and only
-if it satisfies conditions (i) and (ii).  The assumption `Λ ∩ ℝ = ∅` of the paper is not needed.  Discreteness
-cannot be omitted: for `Λ = {1/n}` both conditions hold with the conventions of Lean for integrals
-that diverge. -/
+if it satisfies conditions (i) and (ii).  The assumption `Λ ∩ ℝ = ∅` of the paper is not
+needed.  Discreteness cannot be omitted: for `Λ = {1/n}` both conditions hold with the
+conventions of Lean for integrals that diverge. -/
 theorem theoremB (h : IsDiscreteSeq Λ) :
     IsInterpolation Λ ↔ ConditionI Λ ∧ ConditionII Λ
 ```
@@ -36,7 +46,7 @@ theorem theoremB (h : IsDiscreteSeq Λ) :
 Let `δ_a = ½ min(1, c₀) e^{-α Im a} ≤ 1/2`. For `|z - a| ≤ δ_a` and `w ≠ a`: `δ_a ≤ ½|a - w|`, so `|z - w| ≥ ½|a - w|`; and `Im z ≥ 1/2`. So `F` has in the closed disc only the zero `a` (another zero would be a `w ∈ Λ` with `|z - w| = 0`), and on the circle
 `|F(z)| ≥ c e^{N Im z} |z - a| e^{-K Im a} ≥ c e^{-K Im a} δ_a`. The minimum principle gives `|F'(a)| ≥ c e^{-K Im a}`. This is (d).
 
-**`isInterpolation_of_abs_im_le_one`.** Condition (i): `N(λ, |Im λ| + 1) ≤ 2C`, so (as in M06) `|λ - λ'| ≥ δ := e^{-2C}` for `λ ≠ λ'`. The hypotheses of [OS99, Theorem 1]:
+**`upperDensity_ne_top…`, `isBernsteinInterpolating…`, `isInterpolation_of_abs_im_le_one`.** Condition (i): `N(λ, |Im λ| + 1) ≤ 2C`, so (as in M06) `|λ - λ'| ≥ δ := e^{-2C}` for `λ ≠ λ'`. The hypotheses of [OS99, Theorem 1]:
 * *separated*: `|λ - conj λ'| ≤ |λ - λ'| + 2`, so `sigmaDist ≥ t/(3 + t)` with `t = |λ - λ'| ≥ δ`; it is `≥ δ/(3 + δ)`;
 * *Carleson*: `#(Λ ∩ D(x, r)) ≤ (2r/δ + 1)²` (`OCS.encard_inter_ball_le`). If `r ≤ 1`: `∑ |Im λ| ≤ r (2/δ + 1)²`. If `r > 1`: the points lie in the rectangle `|Re z - x| < r`, `|Im z| ≤ 1`, so there are at most `C_δ r` of them
   (`OCS.encard_inter_rect_le`), each with `|Im λ| ≤ 1`;
