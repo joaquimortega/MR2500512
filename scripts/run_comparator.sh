@@ -4,6 +4,8 @@
 set -uo pipefail
 PROJECT="${PROJECT:-$(basename "$(git rev-parse --path-format=absolute --git-common-dir | xargs dirname)")}"
 exec 8>/tmp/papers-lean-comparator.lock; flock 8
+# Wait until 14 GB are available: other workers build at the same time.
+until [ "$(awk '/MemAvailable/{print int($2/1048576)}' /proc/meminfo)" -ge 14 ]; do sleep 20; done
 exec 9>"/tmp/$PROJECT-lean-build.lock"; flock 9
 systemd-run --user --scope -q -p MemoryMax=12G -p MemorySwapMax=0 nice -n 19 \
   env LEAN_NUM_THREADS=2 COMPARATOR_BWRAP="$(cd "$(dirname "$0")" && pwd)/bwrap-pkgs" \
