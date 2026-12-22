@@ -92,11 +92,11 @@ private theorem tsum_ofReal_le_of_sum_le_aux {S : Set ℂ} {g : ℂ → ℝ} (hg
     ∑' w : ↥S, ENNReal.ofReal (g w) ≤ ENNReal.ofReal A := by
   rw [tsum_eq_iSup_sum]
   refine iSup_le fun s ↦ ?_
-  rw [← ENNReal.ofReal_sum_of_nonneg (fun (w : ↥S) _ ↦ hg w w.2)]
+  rw [← ENNReal.ofReal_sum_of_nonneg (fun (w : ↥S) _ ↦ hg w w.property)]
   refine ENNReal.ofReal_le_ofReal ?_
   have := h (s.map (Function.Embedding.subtype _)) fun z hz ↦ by
     obtain ⟨w, -, rfl⟩ := Finset.mem_map.1 hz
-    exact w.2
+    exact w.property
   rwa [Finset.sum_map] at this
 
 /-- `Λ` is *uniformly separated with constant `δ`* (in `ℂ⁺`): `∏_{μ ∈ s} ρ(w, μ) ≥ δ` for every
