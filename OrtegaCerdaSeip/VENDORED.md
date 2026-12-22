@@ -47,3 +47,9 @@ References in them to `blueprint/` and `NOTEBOOK` are to the documents of MR1682
 - `OrtegaCerdaSeip/Sufficiency/PoissonIntegrals.lean`
 - `OrtegaCerdaSeip/Sufficiency/Potentials.lean`
 - `OrtegaCerdaSeip/Sufficiency/Theorem1.lean`
+
+## Changes made in the port
+Ported from Lean v4.36.0 to v4.37.0-rc2: module headers (`module`, `public import`, `@[expose] public noncomputable section`);
+numeric projections `.1`/`.2` replaced by the named ones (new linter); one line rewrapped in `Products/BlaschkeCarleson.lean`.
+No statement or definition changed as a term; the only textual change in one is `a.2` to `a.property` in `conjEquivOfSymm`
+(`Products/Canonical.lean`).

@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Carleson.Poisson
-import OrtegaCerdaSeip.Carleson.Sequences
+module
+
+public import OrtegaCerdaSeip.Carleson.Poisson
+public import OrtegaCerdaSeip.Carleson.Sequences
 
 /-!
 # M06 (Products) — Carleson tools for Blaschke products
@@ -23,7 +25,7 @@ built on M03 (`Carleson/*`):
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 
@@ -99,7 +101,7 @@ theorem summable_of_norm_le_of_one_le_norm {Λ : Set ℂ} (hsep : IsSeparated Λ
   refine ((hsep.finite_inter_ball 0 1).preimage Subtype.val_injective.injOn).subset ?_
   intro w hw
   simp only [mem_ofPred_eq, not_le] at hw
-  refine ⟨w.2, ?_⟩
+  refine ⟨w.property, ?_⟩
   rw [mem_ball, dist_zero_right]
   by_contra h
   exact hw.not_ge (hf w (not_lt.1 h))

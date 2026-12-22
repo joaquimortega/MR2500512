@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Sufficiency.HADensity
-import OrtegaCerdaSeip.Sufficiency.HAPerturb
+module
+
+public import OrtegaCerdaSeip.Sufficiency.HADensity
+public import OrtegaCerdaSeip.Sufficiency.HAPerturb
 
 /-!
 # M13 (Sufficiency) — the function `H_Λ`
@@ -38,7 +40,7 @@ shift, M14), we construct an entire `H` vanishing on `Λ` with
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 
@@ -114,13 +116,13 @@ theorem exists_suffParams {τ : ℝ} (hτ : 0 < τ) {Λ : Set ℂ} (hC : IsTwoSi
         ∑' w : ↥(Λ ∩ {v : ℂ | |v.im| < A}),
           ENNReal.ofReal (poissonKer (|(w : ℂ).im| + R) (w : ℂ).re t) := by
       refine tsum_congr fun w ↦ ?_
-      have hw : |(w : ℂ).im| < A := w.2.2
+      have hw : |(w : ℂ).im| < A := w.property.2
       simp only [hf, liftHeight, hw, ↓reduceIte]
     have h3 : ∑' w : ↥(Λ ∩ {v : ℂ | A ≤ |v.im|}), ENNReal.ofReal (f w) =
         ∑' w : ↥(Λ ∩ {v : ℂ | A ≤ |v.im|}),
           ENNReal.ofReal (poissonKer |(w : ℂ).im| (w : ℂ).re t) := by
       refine tsum_congr fun w ↦ ?_
-      have hw : ¬ |(w : ℂ).im| < A := not_lt.mpr w.2.2
+      have hw : ¬ |(w : ℂ).im| < A := not_lt.mpr w.property.2
       simp only [hf, liftHeight, hw, ↓reduceIte, add_zero]
     rw [h2, h3] at h1
     refine h1.trans ((add_le_add (hlow R le_rfl t) (hhigh t)).trans ?_)

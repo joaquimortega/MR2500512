@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Foundations.Pompeiu
-import OrtegaCerdaSeip.Foundations.Wirtinger
+module
+
+public import OrtegaCerdaSeip.Foundations.Pompeiu
+public import OrtegaCerdaSeip.Foundations.Wirtinger
 
 /-!
 # Foundations — the weak `∂̄`-equation for holomorphic perturbations of the Cauchy kernel
@@ -25,7 +27,7 @@ Apache-2.0).  Changes: namespace `OC` → `OCS`, imports.
 open MeasureTheory Metric Set Complex
 open scoped ENNReal NNReal ComplexConjugate Topology
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

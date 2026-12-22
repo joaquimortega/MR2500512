@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Carleson.Basic
-import OrtegaCerdaSeip.Foundations.Polar
+module
+
+public import OrtegaCerdaSeip.Carleson.Basic
+public import OrtegaCerdaSeip.Foundations.Polar
 
 /-!
 # M03 (Carleson) — Separated sequences and Carleson sequences
@@ -25,7 +27,7 @@ See `blueprint/M03_Carleson.md` (§1.6).
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 
@@ -187,7 +189,7 @@ theorem IsTwoSidedCarlesonSeq.ofReal_mul_encard_le {Λ : Set ℂ} (h : IsTwoSide
       = ∑' _ : ↥(Λ ∩ ball (x : ℂ) r ∩ {w | A ≤ |w.im|}), ENNReal.ofReal A := by
         rw [ENNReal.tsum_set_const, mul_comm]
     _ ≤ ∑' w : ↥(Λ ∩ ball (x : ℂ) r ∩ {w | A ≤ |w.im|}), ENNReal.ofReal |(w : ℂ).im| :=
-        tsum_le_tsum fun w ↦ ENNReal.ofReal_le_ofReal w.2.2
+        tsum_le_tsum fun w ↦ ENNReal.ofReal_le_ofReal w.property.2
     _ ≤ ∑' w : ↥(Λ ∩ ball (x : ℂ) r), ENNReal.ofReal |(w : ℂ).im| :=
         tsum_mono_subtype (fun w : ℂ ↦ ENNReal.ofReal |w.im|) inter_subset_left
     _ ≤ K * ENNReal.ofReal r := hK x r hr
@@ -260,7 +262,7 @@ theorem isCarlesonLarge_diracSum {Λ : Set ℂ} (hsep : IsSeparated Λ)
   rw [diracSum_apply _ _ measurableSet_ball]
   calc ∑' w : ↥(Λ' ∩ ball (x : ℂ) r), c w
       ≤ ∑' w : ↥(Λ' ∩ ball (x : ℂ) r), ENNReal.ofReal (1 + |(w : ℂ).im|) :=
-        tsum_le_tsum fun w ↦ hc w w.2.1
+        tsum_le_tsum fun w ↦ hc w w.property.1
     _ ≤ ∑' w : ↥(Λ ∩ ball (x : ℂ) r), ENNReal.ofReal (1 + |(w : ℂ).im|) :=
         tsum_mono_subtype (fun w : ℂ ↦ ENNReal.ofReal (1 + |w.im|))
           (inter_subset_inter_left _ hΛ')
@@ -313,7 +315,7 @@ theorem IsTwoSidedCarlesonSeq.image_add_ofReal_mul_I {Λ : Set ℂ} (hsep : IsSe
   · -- small radii: at most `(2/δ + 1)²` points, each of height `< r`
     calc ∑' w : ↥(e '' Λ ∩ ball (x : ℂ) r), ENNReal.ofReal |(w : ℂ).im|
         ≤ ∑' _ : ↥(e '' Λ ∩ ball (x : ℂ) r), ENNReal.ofReal r :=
-          tsum_le_tsum fun w ↦ ENNReal.ofReal_le_ofReal (abs_im_lt_of_mem_ball w.2.2).le
+          tsum_le_tsum fun w ↦ ENNReal.ofReal_le_ofReal (abs_im_lt_of_mem_ball w.property.2).le
       _ = ((e '' Λ ∩ ball (x : ℂ) r).encard : ℝ≥0∞) * ENNReal.ofReal r :=
           ENNReal.tsum_set_const _ _
       _ ≤ ENNReal.ofReal C₁ * ENNReal.ofReal r := by

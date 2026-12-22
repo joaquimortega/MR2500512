@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Defs
+module
+
+public import OrtegaCerdaSeip.Defs
 
 /-!
 # M06 (Products) — genus-one canonical products
@@ -28,7 +30,7 @@ with simple zeros (`hasDerivAt_canonicalProd_of_mem`), `log|P| = ∑ (log|1 − 
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 
@@ -250,8 +252,8 @@ theorem exp_canonicalLog_of_notMem {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusO
       = genusOneFactor a (c a) z := by
     intro a
     have h1 : (1 : ℂ) - z / a ≠ 0 := by
-      rw [sub_ne_zero, ne_comm, Ne, div_eq_one_iff_eq (h.ne_zero a.2)]
-      exact fun e ↦ hz (e ▸ a.2)
+      rw [sub_ne_zero, ne_comm, Ne, div_eq_one_iff_eq (h.ne_zero a.property)]
+      exact fun e ↦ hz (e ▸ a.property)
     simp only [Function.comp_apply, Complex.exp_add, Complex.exp_log h1, genusOneFactor]
   rw [funext hfac] at hE
   exact hE.tprod_eq.symm
@@ -293,8 +295,8 @@ theorem canonicalProd_eq_zero_iff {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOn
   · intro h0
     by_contra hz
     have hne : ∀ a : Z, 1 + (genusOneFactor a (c a) z - 1) ≠ 0 := fun a ↦ by
-      rw [add_sub_cancel, Ne, genusOneFactor_eq_zero_iff (h.ne_zero a.2)]
-      exact fun e ↦ hz (e ▸ a.2)
+      rw [add_sub_cancel, Ne, genusOneFactor_eq_zero_iff (h.ne_zero a.property)]
+      exact fun e ↦ hz (e ▸ a.property)
     have := tprod_one_add_ne_zero_of_summable hne (h.summable_norm_sub_one z)
     simp only [add_sub_cancel] at this
     exact this h0
@@ -361,8 +363,8 @@ theorem hasSum_log_norm_canonicalProd {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGen
 
 /-- The involution `a ↦ ā` of a conjugation-symmetric set. -/
 def conjEquivOfSymm {Z : Set ℂ} (hZ : ∀ a ∈ Z, conj a ∈ Z) : Z ≃ Z where
-  toFun a := ⟨conj (a : ℂ), hZ a a.2⟩
-  invFun a := ⟨conj (a : ℂ), hZ a a.2⟩
+  toFun a := ⟨conj (a : ℂ), hZ a a.property⟩
+  invFun a := ⟨conj (a : ℂ), hZ a a.property⟩
   left_inv _ := Subtype.ext (Complex.conj_conj _)
   right_inv _ := Subtype.ext (Complex.conj_conj _)
 
@@ -410,7 +412,7 @@ theorem canonicalProd_conj {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z
   rw [(multipliable_genusOneFactor h z).map_tprod (starRingEnd ℂ) Complex.continuous_conj]
   conv_rhs => rw [← e.tprod_eq]
   refine tprod_congr fun a ↦ ?_
-  simp only [e, conjEquivOfSymm_apply, genusOneFactor, hc a a.2, map_mul, map_sub, map_one,
+  simp only [e, conjEquivOfSymm_apply, genusOneFactor, hc a a.property, map_mul, map_sub, map_one,
     map_div₀, Complex.conj_conj, ← Complex.exp_conj]
 
 /-- Multiplication by `e^{αz+β}` adds `Re(αz+β)` to `log|·|`. -/
@@ -457,7 +459,7 @@ theorem differentiableOn_canonicalLog {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGen
   refine DifferentiableOn.fun_sum fun a _ z hz ↦ ?_
   refine DifferentiableAt.differentiableWithinAt ?_
   refine DifferentiableAt.add ?_ (by fun_prop)
-  exact (DifferentiableAt.clog (by fun_prop) (hslit z hz a a.2))
+  exact (DifferentiableAt.clog (by fun_prop) (hslit z hz a a.property))
 
 theorem hasSum_canonicalLog {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c) (z : ℂ) :
     HasSum (fun a : Z ↦ Complex.log (1 - z / a) + z * c a) (canonicalLog Z c z) :=
@@ -483,9 +485,9 @@ theorem canonicalLog_conj {Z : Set ℂ} {c : ℂ → ℂ} (hZ : ∀ a ∈ Z, con
   rw [Complex.conj_tsum]
   conv_rhs => rw [← e.tsum_eq]
   refine tsum_congr fun a ↦ ?_
-  have hca := hc a a.2
+  have hca := hc a a.property
   have harg : (1 - z / conj (a : ℂ)).arg ≠ Real.pi :=
-    (mem_slitPlane_iff_arg.mp (hslit (conj (a : ℂ)) (hZ a a.2))).1
+    (mem_slitPlane_iff_arg.mp (hslit (conj (a : ℂ)) (hZ a a.property))).1
   simp only [e, conjEquivOfSymm_apply, map_add, map_mul, hca, Complex.conj_conj]
   rw [← Complex.log_conj _ harg]
   simp only [map_sub, map_one, map_div₀, Complex.conj_conj]

@@ -3,12 +3,14 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Sufficiency.HA
-import OrtegaCerdaSeip.Lemma4.Main
-import OrtegaCerdaSeip.Bernstein.NormalFamily
-import OrtegaCerdaSeip.Foundations.Weyl
-import OrtegaCerdaSeip.Foundations.HoloKernel
-import OrtegaCerdaSeip.Interpolation.Basic
+module
+
+public import OrtegaCerdaSeip.Sufficiency.HA
+public import OrtegaCerdaSeip.Lemma4.Main
+public import OrtegaCerdaSeip.Bernstein.NormalFamily
+public import OrtegaCerdaSeip.Foundations.Weyl
+public import OrtegaCerdaSeip.Foundations.HoloKernel
+public import OrtegaCerdaSeip.Interpolation.Basic
 
 /-!
 # M14 (Sufficiency) — Theorem 1, sufficiency
@@ -35,7 +37,7 @@ See `blueprint/M14_Sufficiency.md`.  Paper, p. 407 (vertical shifts) and p. 410.
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 
@@ -75,7 +77,7 @@ theorem exists_isCarlesonLarge_diracSum_le_mul {Λ : Set ℂ} (hsep : IsSeparate
   rw [diracSum_apply _ _ measurableSet_ball]
   calc ∑' w : ↥(Λ' ∩ ball (x : ℂ) r), c w
       ≤ ∑' w : ↥(Λ' ∩ ball (x : ℂ) r), (B : ℝ≥0∞) * ENNReal.ofReal (1 + |(w : ℂ).im|) :=
-        tsum_le_tsum fun w ↦ hc w w.2.1
+        tsum_le_tsum fun w ↦ hc w w.property.1
     _ = B * ∑' w : ↥(Λ' ∩ ball (x : ℂ) r), ENNReal.ofReal (1 + |(w : ℂ).im|) :=
         ENNReal.tsum_mul_left
     _ ≤ B * ∑' w : ↥(Λ ∩ ball (x : ℂ) r), ENNReal.ofReal (1 + |(w : ℂ).im|) :=
@@ -507,7 +509,7 @@ theorem isInterpolating_of_finite {τ : ℝ} (hτ : 0 ≤ τ) {Λ : Set ℂ}
     simp only [Finset.coe_map, Function.Embedding.subtype_apply, mem_image,
       Finset.mem_coe] at hz
     obtain ⟨w, -, rfl⟩ := hz
-    exact w.2
+    exact w.property
   choose F hF hFa hFK using fun i : Finset Λ ↦ hK a hM _ (hsub i)
   obtain ⟨f, hf, -, hfr⟩ :=
     MemBernstein.exists_clusterPt (l := (atTop : Filter (Finset Λ))) hτ hF hFK

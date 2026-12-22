@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Lemma4.Upper
-import OrtegaCerdaSeip.Lemma4.Weak
+module
+
+public import OrtegaCerdaSeip.Lemma4.Upper
+public import OrtegaCerdaSeip.Lemma4.Weak
 
 /-!
 # M05 (Lemma 4) — assembly: `lemma4`, `theoremOCS`
@@ -26,7 +28,7 @@ on p. 410, see `blueprint/M03_Carleson.md` §3), `|σ| ≤ 1`, and all four conc
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

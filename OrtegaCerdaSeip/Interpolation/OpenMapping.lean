@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Interpolation.Basic
+module
+
+public import OrtegaCerdaSeip.Interpolation.Basic
 
 /-!
 # M09 (Interpolation) — The interpolation constant (open mapping theorem)
@@ -26,7 +28,7 @@ choosing the entire extension of a function on `ℝ`.
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate BoundedContinuousFunction
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 
@@ -138,8 +140,8 @@ theorem exists_isInterpolatingWithConst (hτ : 0 ≤ τ) {Λ : Set ℂ} (h : IsI
     refine ⟨⟨g, hg⟩, ?_⟩
     ext w
     change g w = y w
-    rw [hgf, hfa w w.2]
-    simp only [a, w.2, ↓reduceDIte]
+    rw [hgf, hfa w w.property]
+    simp only [a, w.property, ↓reduceDIte]
     push_cast
     have h0 : (τ : ℂ) * ((|(w : ℂ).im| : ℝ) : ℂ) + -(τ : ℂ) * ((|(w : ℂ).im| : ℝ) : ℂ) = 0 := by
       ring
@@ -151,9 +153,9 @@ theorem exists_isInterpolatingWithConst (hτ : 0 ≤ τ) {Λ : Set ℂ} (h : IsI
   have hM : 0 ≤ M := (mul_nonneg (norm_nonneg _) (Real.exp_pos _).le).trans (ha w₀ hw₀)
   let y : F := ⟨fun w ↦ a w * Real.exp (-τ * |(w : ℂ).im|), memℓp_infty ⟨M, by
     rintro _ ⟨w, rfl⟩
-    simpa [norm_mul, Complex.norm_exp] using ha w w.2⟩⟩
+    simpa [norm_mul, Complex.norm_exp] using ha w w.property⟩⟩
   obtain ⟨g, hTg, hgn⟩ := hC y
-  obtain ⟨f, hf, hgf⟩ := g.2
+  obtain ⟨f, hf, hgf⟩ := g.property
   refine ⟨f, hf, fun w hw ↦ ?_, fun x ↦ ?_⟩
   · have h1 : ((g : ℂ →ᵇ ℂ) w) = a w * Real.exp (-τ * |w.im|) := by
       have := congrArg (fun v : F ↦ (v : ∀ _ : Λ, ℂ) ⟨w, hw⟩) hTg
@@ -161,7 +163,7 @@ theorem exists_isInterpolatingWithConst (hτ : 0 ≤ τ) {Λ : Set ℂ} (h : IsI
     rw [hgf] at h1
     exact mul_right_cancel₀ (by exact_mod_cast (Real.exp_pos _).ne') h1
   · have hy : ‖y‖ ≤ M := lp.norm_le_of_forall_le hM fun w ↦ by
-      simpa [y, norm_mul, Complex.norm_exp] using ha w w.2
+      simpa [y, norm_mul, Complex.norm_exp] using ha w w.property
     have := (g : ℂ →ᵇ ℂ).norm_coe_le_norm x
     rw [hgf] at this
     simp only [Complex.ofReal_im, abs_zero, mul_zero, Real.exp_zero, Complex.ofReal_one,

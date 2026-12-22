@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Lemma4.Kernel
-import OrtegaCerdaSeip.Jones.Weak
+module
+
+public import OrtegaCerdaSeip.Lemma4.Kernel
+public import OrtegaCerdaSeip.Jones.Weak
 
 /-!
 # M05 (Lemma 4) — the part of `μ` in `Im z ≥ 10`: `u₂ - u₃`
@@ -27,7 +29,7 @@ On `ℝ`, `upperSol = -u₃` is bounded by a constant depending only on `ε` and
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

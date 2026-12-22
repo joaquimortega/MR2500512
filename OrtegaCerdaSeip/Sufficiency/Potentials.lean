@@ -3,11 +3,13 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Lemma3.Potential
-import OrtegaCerdaSeip.Products.BlaschkeCarleson
-import OrtegaCerdaSeip.Carleson.Poisson
-import OrtegaCerdaSeip.Carleson.Sequences
-import OrtegaCerdaSeip.Sufficiency.PoissonIntegrals
+module
+
+public import OrtegaCerdaSeip.Lemma3.Potential
+public import OrtegaCerdaSeip.Products.BlaschkeCarleson
+public import OrtegaCerdaSeip.Carleson.Poisson
+public import OrtegaCerdaSeip.Carleson.Sequences
+public import OrtegaCerdaSeip.Sufficiency.PoissonIntegrals
 
 /-!
 # M12 (Sufficiency) — potentials: Poisson identities, `U_1 = π|Im z|`, and `Φ + U_m`
@@ -43,7 +45,7 @@ Notation: `λ = ξ + iη ∈ Λ`, `s = |η|`, `P_s(t − ξ) = s/(π((t − ξ)�
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 
@@ -390,7 +392,7 @@ theorem eventually_cofinite_le_norm {Λ : Set ℂ} {r : ℝ} (hfin : (Λ ∩ bal
   refine (hfin.preimage Subtype.val_injective.injOn).subset ?_
   intro w hw
   simp only [mem_ofPred_eq, not_le] at hw
-  exact ⟨w.2, by rw [mem_ball, dist_zero_right]; exact hw⟩
+  exact ⟨w.property, by rw [mem_ball, dist_zero_right]; exact hw⟩
 
 /-- `|c(h_λ, ξ) − Re(1/λ)| ≤ (11(|η| + R) + R(2|η| + R))/|λ|³` for `|λ| ≥ 2` (Lemma 1.11). -/
 theorem abs_suffConv_sub_re_inv_le (A : ℝ) {R : ℝ} (hR : 0 ≤ R) {w : ℂ} (hw : w.im ≠ 0)
@@ -451,7 +453,7 @@ theorem isGenusOneData_suffConv {Λ : Set ℂ} (hsep : IsSeparated Λ) (hC : IsT
   refine ((summable_one_add_abs_im_div hsep hC).mul_left C₀).of_norm_bounded_eventually ?_
   filter_upwards [eventually_cofinite_le_norm (hsep.finite_inter_ball 0 2)] with w hw2
   rw [norm_norm, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
-  refine (abs_suffConv_sub_re_inv_le A hR.le (hreal w w.2) hw2).trans ?_
+  refine (abs_suffConv_sub_re_inv_le A hR.le (hreal w w.property) hw2).trans ?_
   set N := ‖(w : ℂ)‖
   set η := |(w : ℂ).im|
   have hη : 0 ≤ η := abs_nonneg _
@@ -552,7 +554,7 @@ theorem summable_suffPhi {Λ : Set ℂ} {c : ℂ → ℝ} (h : IsGenusOneData Λ
     (h.summable_sub_inv.mul_left (8 * |z.im|))).of_norm_bounded_eventually ?_
   filter_upwards [h.eventually_norm_log_le ‖z‖,
     eventually_cofinite_le_norm (h.finite_inter_ball (2 * ‖z‖ + 1))] with w hlog hw
-  have hw0 : (w : ℂ) ≠ 0 := h.ne_zero w.2
+  have hw0 : (w : ℂ) ≠ 0 := h.ne_zero w.property
   have hzw : z ≠ (w : ℂ) := by
     intro e
     rw [← e] at hw
@@ -601,8 +603,8 @@ theorem log_norm_canonicalProd_le_suffPhi {Λ : Set ℂ} {c : ℂ → ℝ}
     Real.log ‖canonicalProd Λ (fun w ↦ (c w : ℂ)) z‖ ≤ suffPhi Λ c z := by
   refine hasSum_le (fun w ↦ ?_) (hasSum_log_norm_canonicalProd h hz)
     (summable_suffPhi h z).hasSum
-  have hw0 : (w : ℂ) ≠ 0 := h.ne_zero w.2
-  have hzw : z ≠ (w : ℂ) := fun e ↦ hz (e ▸ w.2)
+  have hw0 : (w : ℂ) ≠ 0 := h.ne_zero w.property
+  have hzw : z ≠ (w : ℂ) := fun e ↦ hz (e ▸ w.property)
   rw [phiTerm_eq hw0 hzw]
   have := (phiDefect_nonneg (w : ℂ) z).resolve_right hzw
   linarith
@@ -788,7 +790,7 @@ theorem summable_liftTerm_zero {Λ : Set ℂ} (hsep : IsSeparated Λ) (hC : IsTw
     ?_
   filter_upwards [eventually_cofinite_le_norm (hsep.finite_inter_ball 0 1)] with w hw
   rw [Real.norm_eq_abs]
-  exact abs_liftTerm_zero_le A hR (hreal w w.2) hw
+  exact abs_liftTerm_zero_le A hR (hreal w w.property) hw
 
 /-- **The main identity** (the corrected form of "`h = constant`", p. 408):
 `Ψ(z) = Σ_λ (T_λ(z) − T_λ(0))`, for any `τ, ε`.  The coefficients of `Re z` cancel termwise
@@ -818,7 +820,7 @@ theorem suffPsi_le {Λ : Set ℂ} (hsep : IsSeparated Λ) (hC : IsTwoSidedCarles
       (suffPsi τ ε A R Λ z + ∑' w : Λ, liftTerm A R w 0) := by
     have := (hasSum_suffPsi hsep hC hreal hA hR τ ε z).add hT0.hasSum
     simpa using this
-  have h3 := hasSum_le (fun w : Λ ↦ liftTerm_nonpos A hR.le (hreal w w.2) z) h2 hasSum_zero
+  have h3 := hasSum_le (fun w : Λ ↦ liftTerm_nonpos A hR.le (hreal w w.property) z) h2 hasSum_zero
   linarith
 
 /-- The self-term: `T_{λ₀}(λ₀) ≥ log min(1, 2|η₀|) − log(1 + R)`. -/
@@ -960,7 +962,7 @@ theorem suffPsi_ge {Λ : Set ℂ} (hsep : IsSeparated Λ) (hC : IsTwoSidedCarles
   obtain ⟨K, hK0, hK⟩ := exists_tsum_poisson_le hsep hC
   have hT0 := summable_liftTerm_zero hsep hC hreal A hR.le
   have hT0le : ∑' w : Λ, liftTerm A R w 0 ≤ 0 :=
-    tsum_nonpos fun w ↦ liftTerm_nonpos A hR.le (hreal w w.2) 0
+    tsum_nonpos fun w ↦ liftTerm_nonpos A hR.le (hreal w w.property) 0
   set C₂ := R * (R + 2 * A + 2) * (2 * (2 + (A ^ 2 + 2) / δ ^ 2)) / 2 with hC₂_def
   have hC₂ : 0 ≤ C₂ := by positivity
   refine ⟨Real.log (1 + R) + C₂ * K, fun w₀ hw₀ ↦ ?_⟩
@@ -987,8 +989,8 @@ theorem suffPsi_ge {Λ : Set ℂ} (hsep : IsSeparated Λ) (hC : IsTwoSidedCarles
       linarith
     · have hbw : b w = C₂ * g w := by simp only [hb_def, hww, ↓reduceIte, zero_add]
       have hne : (w : ℂ) ≠ w₀ := fun h ↦ hww (Subtype.ext h)
-      have h := neg_liftTerm_le_poisson hA.le hR.le hδ (hreal w w.2)
-        (hΛδ w₀ hw₀ w w.2 (Ne.symm hne))
+      have h := neg_liftTerm_le_poisson hA.le hR.le hδ (hreal w w.property)
+        (hΛδ w₀ hw₀ w w.property (Ne.symm hne))
       rw [hbw]
       simp only [hg, hT, hC₂_def] at h ⊢
       linarith

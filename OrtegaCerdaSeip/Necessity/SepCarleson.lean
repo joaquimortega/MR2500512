@@ -3,9 +3,11 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Interpolation.OpenMapping
-import OrtegaCerdaSeip.Products.Blaschke
-import OrtegaCerdaSeip.Sampling.Lemma5
+module
+
+public import OrtegaCerdaSeip.Interpolation.OpenMapping
+public import OrtegaCerdaSeip.Products.Blaschke
+public import OrtegaCerdaSeip.Sampling.Lemma5
 
 /-!
 # M10 (Necessity) — An interpolating sequence is separated and two-sided Carleson
@@ -34,7 +36,7 @@ We prove the needed (easy) half of Carleson's theorem instead.
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 
@@ -90,11 +92,11 @@ private theorem tsum_ofReal_le_of_sum_le_aux {S : Set ℂ} {g : ℂ → ℝ} (hg
     ∑' w : ↥S, ENNReal.ofReal (g w) ≤ ENNReal.ofReal A := by
   rw [tsum_eq_iSup_sum]
   refine iSup_le fun s ↦ ?_
-  rw [← ENNReal.ofReal_sum_of_nonneg (fun (w : ↥S) _ ↦ hg w w.2)]
+  rw [← ENNReal.ofReal_sum_of_nonneg (fun (w : ↥S) _ ↦ hg w w.property)]
   refine ENNReal.ofReal_le_ofReal ?_
   have := h (s.map (Function.Embedding.subtype _)) fun z hz ↦ by
     obtain ⟨w, -, rfl⟩ := Finset.mem_map.1 hz
-    exact w.2
+    exact w.property
   rwa [Finset.sum_map] at this
 
 /-- `Λ` is *uniformly separated with constant `δ`* (in `ℂ⁺`): `∏_{μ ∈ s} ρ(w, μ) ≥ δ` for every

@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Bernstein.PhragmenLindelof
+module
+
+public import OrtegaCerdaSeip.Bernstein.PhragmenLindelof
 
 /-!
 # M09 (Interpolation) — Interpolation constants, Beurling's Lemma 1, shifts, half-planes
@@ -26,7 +28,7 @@ The existence of an interpolation constant (open mapping theorem) is in
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

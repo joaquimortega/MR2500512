@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Bernstein.PhragmenLindelof
+module
+
+public import OrtegaCerdaSeip.Bernstein.PhragmenLindelof
 
 /-!
 # M02 (Bernstein) — Normal families in `𝓑_τ`
@@ -28,7 +30,7 @@ interpolation, M14).
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

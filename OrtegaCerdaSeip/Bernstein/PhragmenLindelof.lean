@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Bernstein.Basic
+module
+
+public import OrtegaCerdaSeip.Bernstein.Basic
 
 /-!
 # M02 (Bernstein) — The Phragmén–Lindelöf bound `|f(z)| ≤ ‖f‖ e^{τ|Im z|}` and its consequences
@@ -29,7 +31,7 @@ closed half-planes (restriction to `H^∞`), complex translations (vertical shif
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

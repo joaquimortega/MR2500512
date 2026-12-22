@@ -3,9 +3,11 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Products.Blaschke
-import OrtegaCerdaSeip.Products.Canonical
-import OrtegaCerdaSeip.Products.BlaschkeAux
+module
+
+public import OrtegaCerdaSeip.Products.Blaschke
+public import OrtegaCerdaSeip.Products.Canonical
+public import OrtegaCerdaSeip.Products.BlaschkeAux
 
 /-!
 # M06 (Products) — Blaschke products of Carleson sequences
@@ -31,7 +33,7 @@ The extra hypothesis `IsHypSeparated` follows from the hypotheses of Theorem 1.
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 
@@ -145,7 +147,7 @@ theorem sum_poisson_le_of_carleson {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im)
     ∑' w : Λ, ENNReal.ofReal (z.im * (w : ℂ).im / ‖z - conj (w : ℂ)‖ ^ 2) ≤ 5 * C := by
   have h := tsum_abs_im_mul_poisson_le hC z.re hz
   refine le_trans (tsum_le_tsum fun w ↦ ?_) (h.trans ?_)
-  · have hw := hup w w.2
+  · have hw := hup w w.property
     rw [abs_of_pos hw, ← ENNReal.ofReal_mul hw.le]
     apply ENNReal.ofReal_le_ofReal
     have : 0 < ‖z - conj (w : ℂ)‖ ^ 2 :=
@@ -211,7 +213,7 @@ theorem norm_blaschkeProd_ge_of_carleson {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 <
     linarith
   set P : Λ → ℝ := fun w ↦ z.im * (w : ℂ).im / ‖z - conj (w : ℂ)‖ ^ 2 with hPdef
   have hP0 : ∀ w, 0 ≤ P w := fun w ↦ by
-    have := hup w w.2
+    have := hup w w.property
     positivity
   have hpois := sum_poisson_le_of_carleson hup hC hz
   have hfin : ∑' w : Λ, ENNReal.ofReal (P w) ≠ ∞ :=
@@ -228,8 +230,9 @@ theorem norm_blaschkeProd_ge_of_carleson {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 <
   have hlog := hasSum_log_pseudoHyp hup hB hz hnot
   have hterm : ∀ w : Λ, -Real.log (pseudoHyp z w) ≤ 2 / δ ^ 2 * P w := by
     intro w
-    have h1 := neg_log_le_one_sub_sq_div hδ (hzΛ w w.2) (pseudoHyp_lt_one hz (hup w w.2)).le
-    rw [one_sub_pseudoHyp_sq hz (hup w w.2)] at h1
+    have h1 := neg_log_le_one_sub_sq_div hδ (hzΛ w w.property)
+      (pseudoHyp_lt_one hz (hup w w.property)).le
+    rw [one_sub_pseudoHyp_sq hz (hup w w.property)] at h1
     calc -Real.log (pseudoHyp z w) ≤ 4 * z.im * (w : ℂ).im / ‖z - conj (w : ℂ)‖ ^ 2 /
           (2 * δ ^ 2) := h1
       _ = 2 / δ ^ 2 * P w := by
@@ -297,7 +300,7 @@ theorem exists_norm_blaschkeProd_ge_mul_iInf {Λ : Set ℂ} (hup : ∀ w ∈ Λ,
       · rw [Real.iInf_of_isEmpty]
         exact zero_le_one
       · obtain ⟨w⟩ := hne
-        exact (ciInf_le hbdd w).trans (pseudoHyp_lt_one hz (hup w w.2)).le
+        exact (ciInf_le hbdd w).trans (pseudoHyp_lt_one hz (hup w w.property)).le
     calc c * (⨅ w : Λ, pseudoHyp z w) ≤ c * 1 := mul_le_mul_of_nonneg_left h2 hc0.le
       _ = c := mul_one c
       _ ≤ _ := h1

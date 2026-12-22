@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Defs
+module
+
+public import OrtegaCerdaSeip.Defs
 
 /-!
 # M06 (Products) — Blaschke products in a half-plane
@@ -26,7 +28,7 @@ The estimates that need the Carleson condition are in `Products/BlaschkeCarleson
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 
@@ -362,10 +364,10 @@ theorem summable_norm_blaschkeFactor_sub_one {Λ : Set ℂ} (hup : ∀ w ∈ Λ,
   have hsum : Summable fun w : Λ ↦
       2 * ‖z‖ * (‖z‖ + z.im) / z.im * ((w : ℂ).im / ‖(w : ℂ)‖ ^ 2) := by
     refine (hB.2.mul_left (2 * ‖z‖ * (‖z‖ + z.im) / z.im)).congr fun w ↦ ?_
-    rw [abs_of_pos (hup w w.2)]
+    rw [abs_of_pos (hup w w.property)]
   refine hsum.of_nonneg_of_le (fun w ↦ norm_nonneg _) fun w ↦ ?_
   rw [norm_sub_rev]
-  exact norm_one_sub_blaschkeFactor_le (hup w w.2) hz le_rfl le_rfl
+  exact norm_one_sub_blaschkeFactor_le (hup w w.property) hz le_rfl le_rfl
 
 /-- The Blaschke product `B_Λ(z) = ∏_{w ∈ Λ} b_w(z)`. -/
 def blaschkeProd (Λ : Set ℂ) (z : ℂ) : ℂ :=
@@ -400,13 +402,13 @@ theorem hasProdLocallyUniformlyOn_blaschkeProd {Λ : Set ℂ} (hup : ∀ w ∈ �
   obtain ⟨R, hR⟩ := hKc.isBounded.exists_norm_le
   have hsum : Summable fun w : Λ ↦ 2 * R * (R + η) / η * ((w : ℂ).im / ‖(w : ℂ)‖ ^ 2) := by
     refine (hB.2.mul_left (2 * R * (R + η) / η)).congr fun w ↦ ?_
-    rw [abs_of_pos (hup w w.2)]
+    rw [abs_of_pos (hup w w.property)]
   have h := hsum.hasProdUniformlyOn_one_add (f := fun (w : Λ) z ↦ blaschkeFactor w z - 1) hKc
     (Eventually.of_forall fun w z hz ↦ by
       rw [norm_sub_rev]
-      exact norm_one_sub_blaschkeFactor_le (hup w w.2) hη (hηK z hz) (hR z hz))
+      exact norm_one_sub_blaschkeFactor_le (hup w w.property) hη (hηK z hz) (hR z hz))
     (fun w ↦ ContinuousOn.sub (fun z hz ↦ (differentiableAt_blaschkeFactor
-      (ne_conj_of_im_pos (hK hz) (hup w w.2).le)).continuousAt.continuousWithinAt)
+      (ne_conj_of_im_pos (hK hz) (hup w w.property).le)).continuousAt.continuousWithinAt)
       continuousOn_const)
   simp only [add_sub_cancel] at h
   exact h
@@ -421,7 +423,7 @@ theorem differentiableOn_blaschkeProd {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.
     (Eventually.of_forall fun u ↦ ?_) isOpen_upperHalf
   intro z hz
   exact (DifferentiableAt.fun_finsetProd fun (w : Λ) _ ↦ differentiableAt_blaschkeFactor
-    (ne_conj_of_im_pos hz (hup w w.2).le)).differentiableWithinAt
+    (ne_conj_of_im_pos hz (hup w w.property).le)).differentiableWithinAt
 
 /-- `|B(z)| = ∏_{w ∈ Λ} ρ(z, w)` in the upper half-plane. -/
 theorem hasProd_pseudoHyp {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im) (hB : IsBlaschkeSeq Λ) {z : ℂ}
@@ -429,13 +431,13 @@ theorem hasProd_pseudoHyp {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im) (hB : Is
   have h := ((hasProdLocallyUniformlyOn_blaschkeProd hup hB).hasProd hz).norm
   convert h using 1
   funext w
-  exact (norm_blaschkeFactor (ne_zero_of_im_pos (hup w w.2)) z).symm
+  exact (norm_blaschkeFactor (ne_zero_of_im_pos (hup w w.property)) z).symm
 
 theorem norm_blaschkeProd_le_one {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im) (hB : IsBlaschkeSeq Λ)
     {z : ℂ} (hz : 0 < z.im) : ‖blaschkeProd Λ z‖ ≤ 1 := by
   exact hasProd_le_of_prod_le (hasProd_pseudoHyp hup hB hz) fun u ↦
     Finset.prod_le_one₀ (fun w _ ↦ pseudoHyp_nonneg _ _)
-      fun w _ ↦ (pseudoHyp_lt_one hz (hup w w.2)).le
+      fun w _ ↦ (pseudoHyp_lt_one hz (hup w w.property)).le
 
 /-- `|B| = 1` on `ℝ`.  (If `Λ` accumulates at a real point `x`, the product need not converge at
 `x`; then `tprod = 1` by convention and the statement still holds.) -/
@@ -443,7 +445,7 @@ theorem norm_blaschkeProd_ofReal {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im) (
     ‖blaschkeProd Λ x‖ = 1 := by
   have h1 : ∀ w : Λ, ‖blaschkeFactor w (x : ℂ)‖ = 1 := by
     intro w
-    have hw := hup w w.2
+    have hw := hup w w.property
     rw [norm_blaschkeFactor (ne_zero_of_im_pos hw), pseudoHyp]
     have e : ‖(x : ℂ) - conj (w : ℂ)‖ = ‖(x : ℂ) - w‖ := by
       rw [← Complex.norm_conj]; simp
@@ -466,10 +468,10 @@ theorem blaschkeProd_eq_zero_iff {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im) (
     by_contra hzΛ
     have hne : ∀ w : Λ, 1 + (blaschkeFactor w z - 1) ≠ 0 := by
       intro w
-      rw [add_sub_cancel, Ne, blaschkeFactor_eq_zero_iff (hup w w.2).ne'
-        (ne_conj_of_im_pos hz (hup w w.2).le)]
+      rw [add_sub_cancel, Ne, blaschkeFactor_eq_zero_iff (hup w w.property).ne'
+        (ne_conj_of_im_pos hz (hup w w.property).le)]
       rintro rfl
-      exact hzΛ w.2
+      exact hzΛ w.property
     have := tprod_one_add_ne_zero_of_summable hne (summable_norm_blaschkeFactor_sub_one hup hB hz)
     simp only [add_sub_cancel] at this
     exact this h
@@ -484,12 +486,12 @@ theorem hasSum_log_pseudoHyp {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im) (hB :
   simp only [add_sub_cancel] at hlog
   have hpos : ∀ w : Λ, 0 < pseudoHyp z w := by
     intro w
-    have hzw : z - w ≠ 0 := sub_ne_zero.2 (fun h ↦ hzΛ (h ▸ w.2))
+    have hzw : z - w ≠ 0 := sub_ne_zero.2 (fun h ↦ hzΛ (h ▸ w.property))
     exact div_pos (norm_pos_iff.2 hzw)
-      (norm_pos_iff.2 (sub_conj_ne_zero_of_im_pos hz (hup w w.2).le))
+      (norm_pos_iff.2 (sub_conj_ne_zero_of_im_pos hz (hup w w.property).le))
   have hlog' : Summable fun w : Λ ↦ Real.log (pseudoHyp z w) := by
     refine hlog.congr fun w ↦ ?_
-    rw [norm_blaschkeFactor (ne_zero_of_im_pos (hup w w.2))]
+    rw [norm_blaschkeFactor (ne_zero_of_im_pos (hup w w.property))]
   have h1 := Real.hasProd_of_hasSum_log hpos hlog'.hasSum
   have h2 := hasProd_pseudoHyp hup hB hz
   rw [← h1.unique h2, Real.log_exp]

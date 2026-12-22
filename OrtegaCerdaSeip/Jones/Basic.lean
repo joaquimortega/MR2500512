@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Carleson.Poisson
+module
+
+public import OrtegaCerdaSeip.Carleson.Poisson
 
 /-!
 # M04 (Jones) — Jones' formula: definitions and the modulus of the exponential factor
@@ -26,7 +28,7 @@ w̄|²` and `A(ζ) = P(ζ, Im ζ) ≤ 12K` for a Carleson constant `K` of `ρ`.
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

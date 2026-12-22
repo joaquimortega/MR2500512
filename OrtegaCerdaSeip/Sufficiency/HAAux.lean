@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Sufficiency.Potentials
-import OrtegaCerdaSeip.Lemma3.Main
+module
+
+public import OrtegaCerdaSeip.Sufficiency.Potentials
+public import OrtegaCerdaSeip.Lemma3.Main
 
 /-!
 # M13 (Sufficiency) — elementary helpers for `H_Λ`
@@ -22,7 +24,7 @@ See `blueprint/M13_HA.md`, §4.
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

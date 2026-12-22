@@ -3,8 +3,10 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Products.Canonical
-import OrtegaCerdaSeip.Lemma3.Potential
+module
+
+public import OrtegaCerdaSeip.Products.Canonical
+public import OrtegaCerdaSeip.Lemma3.Potential
 
 /-!
 # M07 (Lemma 3) — the multiplier `F` and the proof of Lemma 3
@@ -25,7 +27,7 @@ term `−κz`) *and* removes the constant `c₀ = ∫ H/t²` (README §4): with 
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

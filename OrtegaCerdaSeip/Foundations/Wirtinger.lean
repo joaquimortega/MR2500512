@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Foundations.Basic
+module
+
+public import OrtegaCerdaSeip.Foundations.Basic
 
 /-!
 # M01 (Foundations) — Wirtinger calculus and integration by parts on `ℂ`
@@ -27,7 +29,7 @@ are in `Foundations/Basic.lean`.
 open MeasureTheory Metric Set Complex
 open scoped ENNReal NNReal ComplexConjugate Topology
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 /-- `∂f/∂z = ½ (∂f/∂x − i ∂f/∂y)`. -/

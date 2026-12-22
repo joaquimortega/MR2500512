@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Carleson.Basic
+module
+
+public import OrtegaCerdaSeip.Carleson.Basic
 
 /-!
 # M03 (Carleson) — Poisson integrals and tails of Carleson measures
@@ -21,7 +23,7 @@ These replace the dyadic decompositions usually used for Carleson measures.
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

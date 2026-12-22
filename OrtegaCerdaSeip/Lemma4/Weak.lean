@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Foundations.Weyl
+module
+
+public import OrtegaCerdaSeip.Foundations.Weyl
 
 /-!
 # M05 (Lemma 4) — generic facts on `IsWeakDbarSolMeasure`: sums, reflection, holomorphy
@@ -22,7 +24,7 @@ See `blueprint/M05_Lemma4.md` (§1.4).
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

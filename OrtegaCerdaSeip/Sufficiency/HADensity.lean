@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Sufficiency.HAAux
+module
+
+public import OrtegaCerdaSeip.Sufficiency.HAAux
 
 /-!
 # M13 (Sufficiency) — the parameters `A` and `R`: Poisson sums over `Λ`
@@ -21,7 +23,7 @@ the summability of the real families (`summable_and_tsum_le_of_ennreal`).
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 
@@ -282,7 +284,7 @@ theorem ennreal_tsum_poissonKer_low_le {Λ : Set ℂ} {A d d' : ℝ} (hA : 0 < A
         refine tsum_le_tsum fun w ↦ ?_
         refine le_trans ?_ (le_tsum _ (densBlock t L w))
         rw [indicator_of_mem (by simp : (w : ℂ) ∈ {v : ℂ | densBlock t L v = densBlock t L w})]
-        exact ENNReal.ofReal_le_ofReal (poissonKer_le_densBlock hR0 hL w.2.2)
+        exact ENNReal.ofReal_le_ofReal (poissonKer_le_densBlock hR0 hL w.property.2)
     _ = ∑' n : ℕ, ∑' w : S,
           {v : ℂ | densBlock t L v = n}.indicator (fun _ ↦ ENNReal.ofReal (q n)) w :=
         tsum_comm

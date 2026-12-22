@@ -3,9 +3,11 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import OrtegaCerdaSeip.Jones.Estimates
-import OrtegaCerdaSeip.Foundations.HoloKernel
-import OrtegaCerdaSeip.Foundations.Weyl
+module
+
+public import OrtegaCerdaSeip.Jones.Estimates
+public import OrtegaCerdaSeip.Foundations.HoloKernel
+public import OrtegaCerdaSeip.Foundations.Weyl
 
 /-!
 # M04 (Jones) — Jones' formula solves `∂̄v = θ ρ` in the upper half-plane
@@ -22,7 +24,7 @@ local integrability and the Fubini bound.  Continuity off the support is dominat
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 
