@@ -101,7 +101,7 @@ theorem summable_of_norm_le_of_one_le_norm {Λ : Set ℂ} (hsep : IsSeparated Λ
   refine ((hsep.finite_inter_ball 0 1).preimage Subtype.val_injective.injOn).subset ?_
   intro w hw
   simp only [mem_ofPred_eq, not_le] at hw
-  refine ⟨w.2, ?_⟩
+  refine ⟨w.property, ?_⟩
   rw [mem_ball, dist_zero_right]
   by_contra h
   exact hw.not_ge (hf w (not_lt.1 h))

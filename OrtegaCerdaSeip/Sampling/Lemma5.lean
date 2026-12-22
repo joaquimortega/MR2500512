@@ -170,7 +170,7 @@ theorem lemma5 {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) (h : IsSampling τ Λ) :
     hC'.of_forall_exists_near hτ.le hη0.le ?_ hnear⟩
   rw [hη]
   have : (0 : ℝ) < Real.exp (2 * τ) := Real.exp_pos _
-  have : (0 : ℝ) ≤ C := C.2
+  have : (0 : ℝ) ≤ C := C.property
   field_simp
   nlinarith
 
