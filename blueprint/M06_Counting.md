@@ -21,15 +21,20 @@ theorem sum_log_le_integratedCountingFun (h : IsDiscreteSeq Λ) {a : ℂ} (ha : 
 theorem ConditionI.isWeaklySeparated (h : IsDiscreteSeq Λ) (hi : ConditionI Λ) :
     IsWeaklySeparated Λ
 
+/-- Condition (i) passes to subsets of a discrete sequence. -/
 theorem ConditionI.mono {Λ' : Set ℂ} (h : IsDiscreteSeq Λ) (hi : ConditionI Λ) (hΛ : Λ' ⊆ Λ) :
     ConditionI Λ'
 
+/-- Condition (ii) passes to subsets. -/
 theorem ConditionII.mono {Λ' : Set ℂ} (hii : ConditionII Λ) (hΛ : Λ' ⊆ Λ) : ConditionII Λ'
 
+/-- If `Λ` is discrete, then so is `-Λ`. -/
 theorem IsDiscreteSeq.neg (h : IsDiscreteSeq Λ) : IsDiscreteSeq (-Λ)
 
+/-- Condition (i) is invariant under `z ↦ -z`. -/
 theorem ConditionI.neg (hi : ConditionI Λ) : ConditionI (-Λ)
 
+/-- Condition (ii) is invariant under `z ↦ -z`. -/
 theorem ConditionII.neg (hii : ConditionII Λ) : ConditionII (-Λ)
 ```
 

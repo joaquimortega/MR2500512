@@ -126,9 +126,9 @@ run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
 
 section
 
-open MeasureTheory Metric Set Complex Filter Topology
+open Metric Set Complex Filter Topology
 
-open scoped ENNReal NNReal ComplexConjugate Pointwise
+open scoped Pointwise
 
 @[expose] public noncomputable section
 
@@ -202,7 +202,7 @@ section
 
 open MeasureTheory Metric Set Complex Filter Topology
 
-open scoped ENNReal NNReal ComplexConjugate Pointwise
+open scoped ENNReal NNReal
 
 @[expose] public noncomputable section
 
@@ -231,9 +231,9 @@ run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
 
 section
 
-open MeasureTheory Metric Set Complex Filter Topology
+open Metric Set Complex Filter Topology
 
-open scoped ENNReal NNReal ComplexConjugate Pointwise
+open scoped ENNReal NNReal
 
 @[expose] public noncomputable section
 
@@ -267,9 +267,7 @@ run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
 
 section
 
-open MeasureTheory Metric Set Complex Filter Topology
-
-open scoped ENNReal NNReal
+open Metric Set Complex
 
 @[expose] public noncomputable section
 
@@ -296,9 +294,7 @@ run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
 
 section
 
-open MeasureTheory Metric Set Complex Filter Topology
-
-open scoped ENNReal NNReal ComplexConjugate Pointwise
+open Metric Set Complex
 
 @[expose] public noncomputable section
 

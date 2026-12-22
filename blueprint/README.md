@@ -10,13 +10,13 @@ X. Massaneda, J. Ortega-Cerdà, *Interpolation sequences for the Bernstein algeb
 | M04 | `SineType` | Lemma 4 | M01, V |
 | M05 | `Union` | Lemma 3, Theorem 2 | M03, M04 |
 | M06 | `Counting` | `n_Λ`, `N_Λ`, condition (i) ⇒ weak separation | M02 |
-| M07 | `Necessity` | Theorem B, necessity | M03, M06, V |
+| M07 | `Necessity` | Theorem B, necessity | M02, M06, V |
 | M08 | `Bernstein` | the spaces `B_σ`, the theorem of [OS99] | M01, V |
-| M09 | `Multiplier` | `G`, `B`, `φ`, `Ψ`, the multiplier `h`, `F = hG` | M06, V |
+| M09 | `Multiplier` | `G`, `B`, `φ`, `Ψ`, the multiplier `h`, `F = hG` | M00, V |
 | M10 | `BlaschkeLower` | lower bound of `B` on the circles `∂D_λ` | M06, M09, V |
 | M11 | `Sufficiency` | Theorem B | M02–M10 |
-| M12 |
-| M13 | `PrintedLemma3` | the exponent printed in Lemma 3 is false (proof in M05) | M12 | `Example` | the example `{2^k(n + i)}` | M08, M11 |
+| M12 | `Example` | the example `{2^k(n + i)}` | M08, M11 |
+| M05 | `PrintedLemma3` | the exponent printed in Lemma 3 is false | M12 |
 
 V = `OrtegaCerdaSeip/`, vendored from the formalization of [OS99] (MR1682065): Theorem 1 (sufficiency; necessity of separation and of the Carleson condition), Lemma 3, Montel, Phragmén–Lindelöf, canonical and Blaschke products.
 

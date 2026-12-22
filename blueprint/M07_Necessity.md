@@ -6,8 +6,8 @@ File `BernsteinAlgebra/Necessity.lean`. Depends on: M02, M06; vendored `OrtegaCe
 variable {Λ : Set ℂ}
 
 /-- **Jensen's inequality** in a disc: if `f` is entire, `f(a) = 1`, `|f| ≤ K` on the closed disc
-`D(a, r)` and `f` vanishes on the finite set `s`, then
-`∑_{w ∈ s} log (r / |a - w|) ≤ log K`. -/
+`D(a, r)` and `f` vanishes on the finite set `s`, then `∑_{w ∈ s} log (r / |a - w|) ≤ log K`.
+(The zeros outside the disc contribute negative terms.) -/
 theorem sum_log_le_of_jensen {f : ℂ → ℂ} (hf : Differentiable ℂ f) {a : ℂ} (ha : f a = 1) {r K : ℝ}
     (hr : 0 < r) (hK : ∀ z ∈ closedBall a r, ‖f z‖ ≤ K) {s : Finset ℂ}
     (hs : ∀ w ∈ s, f w = 0) :

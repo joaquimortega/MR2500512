@@ -12,11 +12,13 @@ theorem ConditionII.exists_tsum_poissonKer_le (hup : ∀ w ∈ Λ, 1 < w.im) (hi
       Summable (fun w : Λ ↦ OCS.poissonKer (w : ℂ).im (w : ℂ).re t) ∧
         ∑' w : Λ, OCS.poissonKer (w : ℂ).im (w : ℂ).re t ≤ K
 
-/-- `Λ` is a Blaschke sequence. -/
+/-- A sequence in `{Im z > 1}` that satisfies condition (ii) is a Blaschke sequence of the upper
+half-plane. -/
 theorem ConditionII.isBlaschkeSeq (hup : ∀ w ∈ Λ, 1 < w.im) (hii : ConditionII Λ) :
     OCS.IsBlaschkeSeq Λ
 
-/-- The convergence factors of `G`. -/
+/-- The convergence factor `c_λ` of the canonical product `G`: the real number
+`OCS.poissonConv (Im λ) (Re λ)`. -/
 def upperConv (w : ℂ) : ℝ :=
   OCS.poissonConv w.im w.re
 

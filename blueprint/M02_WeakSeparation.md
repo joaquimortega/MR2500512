@@ -5,11 +5,14 @@ File `BernsteinAlgebra/WeakSeparation.lean`. Depends on: M01. Paper: p. 4, Lemma
 ```lean
 variable {Λ : Set ℂ}
 
+/-- A discrete sequence has finitely many points in each closed disc. -/
 theorem IsDiscreteSeq.finite_inter_closedBall (h : IsDiscreteSeq Λ) (z : ℂ) (r : ℝ) :
     (Λ ∩ closedBall z r).Finite
 
+/-- A discrete sequence is countable. -/
 theorem IsDiscreteSeq.countable (h : IsDiscreteSeq Λ) : Λ.Countable
 
+/-- A subset of a discrete sequence is discrete. -/
 theorem IsDiscreteSeq.mono {Λ' : Set ℂ} (h : IsDiscreteSeq Λ) (hΛ : Λ' ⊆ Λ) :
     IsDiscreteSeq Λ'
 
@@ -21,6 +24,7 @@ theorem isWeaklySeparated_iff :
     IsWeaklySeparated Λ ↔ ∃ α c : ℝ, 0 < α ∧ 0 < c ∧
       ∀ w ∈ Λ, ∀ w' ∈ Λ, w' ≠ w → c * Real.exp (-α * |w.im|) ≤ ‖w - w'‖
 
+/-- A subset of a weakly separated sequence is weakly separated. -/
 theorem IsWeaklySeparated.mono {Λ' : Set ℂ} (h : IsWeaklySeparated Λ) (hΛ : Λ' ⊆ Λ) :
     IsWeaklySeparated Λ'
 

@@ -3,10 +3,13 @@ File `BernsteinAlgebra/Example.lean`. Depends on: M08, M11. Paper: p. 4.
 
 ## Statements
 ```lean
+/-- The sequence `{2^k (n + i)}` is discrete. -/
 theorem isDiscreteSeq_dyadicExample : IsDiscreteSeq dyadicExample
 
+/-- The sequence `{2^k (n + i)}` satisfies condition (i) of Theorem B. -/
 theorem conditionI_dyadicExample : ConditionI dyadicExample
 
+/-- The sequence `{2^k (n + i)}` satisfies condition (ii) of Theorem B. -/
 theorem conditionII_dyadicExample : ConditionII dyadicExample
 
 /-- The example is an interpolation sequence for `𝓑` (p. 4). -/
@@ -30,9 +33,7 @@ theorem not_isBernsteinInterpolating_dyadicExample {σ : ℝ} (hσ : 0 < σ) :
 
 /-- There are interpolation sequences for `𝓑` that are not interpolating for any `B_σ` (p. 4). -/
 theorem exists_isInterpolation_not_isBernsteinInterpolating :
-    ∃ Λ : Set ℂ, IsInterpolation Λ ∧ ∀ σ : ℝ, 0 < σ → ¬ IsBernsteinInterpolating σ Λ :=
-  ⟨dyadicExample, isInterpolation_dyadicExample,
-    fun _ hσ ↦ not_isBernsteinInterpolating_dyadicExample hσ⟩
+    ∃ Λ : Set ℂ, IsInterpolation Λ ∧ ∀ σ : ℝ, 0 < σ → ¬ IsBernsteinInterpolating σ Λ
 ```
 
 ## Proofs

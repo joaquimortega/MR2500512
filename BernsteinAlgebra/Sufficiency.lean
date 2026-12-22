@@ -45,8 +45,7 @@ theorem le_norm_deriv_of_le_on_sphere {F : ℂ → ℂ} (hF : Differentiable ℂ
   rcases le_or_gt m 0 with hm0 | hm0
   · exact hm0.trans (norm_nonneg _)
   set g := dslope F a with hgdef
-  have hg : Differentiable ℂ g := differentiableOn_univ.1
-    ((differentiableOn_dslope univ_mem).2 hF.differentiableOn)
+  have hg : Differentiable ℂ g := differentiable_dslope hF a
   have hga : g a = deriv F a := dslope_same F a
   have hgz : ∀ z, z ≠ a → g z = F z / (z - a) := fun z hz ↦ by
     rw [hgdef, dslope_of_ne F hz, slope_def_field, ha, sub_zero]
@@ -231,7 +230,7 @@ theorem isInterpolation_of_abs_im_le_one (h : IsDiscreteSeq Λ) (hs : ∀ w ∈ 
     refine (mul_le_of_le_one_right (norm_nonneg _)
       (Real.exp_le_one_iff.2 (by nlinarith [abs_nonneg w.im]))).trans ?_
     have h1 := (hM w hw).trans (le_max_left M 0)
-    rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _)] at h1
+    rw [mul_exp_neg_mul_le_iff] at h1
     refine h1.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (le_max_right _ _))
     exact mul_le_of_le_one_right hC.le (hs w hw)⟩
   exact ⟨f, memB_iff_exists_memBernsteinSpace.2 ⟨σ, hσ, hf⟩, hfv⟩

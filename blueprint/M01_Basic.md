@@ -5,8 +5,6 @@ File `BernsteinAlgebra/Basic.lean`. Depends on: `Defs`. Paper: pp. 1–3.
 ```lean
 variable {f g : ℂ → ℂ} {Λ : Set ℂ}
 
-/-! ## Membership in `𝓑` -/
-
 /-- An entire function with `|f(z)| ≤ K e^{c |Im z|}` is in `𝓑`. -/
 theorem memB_of_norm_le {K c : ℝ} (hf : Differentiable ℂ f)
     (h : ∀ z : ℂ, ‖f z‖ ≤ K * Real.exp (c * |z.im|)) : MemB f
@@ -15,16 +13,30 @@ theorem memB_of_norm_le {K c : ℝ} (hf : Differentiable ℂ f)
 theorem MemB.exists_norm_le (hf : MemB f) :
     ∃ K c : ℝ, 0 < K ∧ 0 < c ∧ ∀ z : ℂ, ‖f z‖ ≤ K * Real.exp (c * |z.im|)
 
+/-- `x e^{-c t} ≤ M` if and only if `x ≤ M e^{c t}`. -/
+theorem mul_exp_neg_mul_le_iff {x c t M : ℝ} :
+    x * Real.exp (-c * t) ≤ M ↔ x ≤ M * Real.exp (c * t)
+
+/-- If `ε e^{-c t} ≤ x` with `ε > 0`, then `x⁻¹ ≤ ε⁻¹ e^{c t}`. -/
+theorem inv_le_inv_mul_exp {x ε c t : ℝ} (hε : 0 < ε) (h : ε * Real.exp (-c * t) ≤ x) :
+    x⁻¹ ≤ ε⁻¹ * Real.exp (c * t)
+
+/-- The constants are in `𝓑`. -/
 theorem memB_const (c : ℂ) : MemB fun _ ↦ c
 
+/-- `𝓑` is closed under sums. -/
 theorem MemB.add (hf : MemB f) (hg : MemB g) : MemB fun z ↦ f z + g z
 
+/-- `𝓑` is closed under differences. -/
 theorem MemB.sub (hf : MemB f) (hg : MemB g) : MemB fun z ↦ f z - g z
 
+/-- `𝓑` is closed under products. -/
 theorem MemB.mul (hf : MemB f) (hg : MemB g) : MemB fun z ↦ f z * g z
 
+/-- `𝓑` is closed under `z ↦ -z`. -/
 theorem MemB.comp_neg (hf : MemB f) : MemB fun z ↦ f (-z)
 
+/-- `𝓑` is closed under translations. -/
 theorem MemB.comp_sub (hf : MemB f) (a : ℂ) : MemB fun z ↦ f (z - a)
 
 /-- `𝓑` is the union of the Bernstein spaces `B_σ`, `σ > 0` (p. 1). -/
@@ -35,24 +47,27 @@ theorem memB_iff_exists_memBernsteinSpace :
 theorem not_memB_polynomial {p : Polynomial ℂ} (hp : 0 < p.natDegree) :
     ¬ MemB fun z ↦ p.eval z
 
-/-! ## The function `sin ζ / ζ` -/
+/-- The difference quotient `(f z - f a) / (z - a)` of an entire function is entire. -/
+theorem differentiable_dslope {f : ℂ → ℂ} (hf : Differentiable ℂ f) (a : ℂ) :
+    Differentiable ℂ (dslope f a)
 
-/-- `|sin ζ| ≤ e^{|Im ζ|}`. -/
-theorem norm_sin_le_exp (ζ : ℂ) : ‖Complex.sin ζ‖ ≤ Real.exp |ζ.im|
+/-- If `|y - w| ≤ r`, then `|Im y| ≤ |Im w| + r`. -/
+theorem abs_im_le_add_of_norm_sub_le {y w : ℂ} {r : ℝ} (h : ‖y - w‖ ≤ r) :
+    |y.im| ≤ |w.im| + r
 
 /-- The entire function `sin ζ / ζ`, with the value `1` at `0`. -/
 def csinc (ζ : ℂ) : ℂ :=
   dslope Complex.sin 0 ζ
 
+/-- The value of `sin ζ / ζ` at `0` is `1`. -/
 theorem csinc_zero : csinc 0 = 1
 
+/-- The function `sin ζ / ζ` is entire. -/
 theorem differentiable_csinc : Differentiable ℂ csinc
 
 /-- `|sin ζ / ζ|³ ≤ 2 e^{3 |Im ζ|} / (1 + |ζ|³)`. -/
 theorem norm_csinc_pow_three_le (ζ : ℂ) :
     ‖csinc ζ‖ ^ 3 ≤ 2 * Real.exp (3 * |ζ.im|) / (1 + ‖ζ‖ ^ 3)
-
-/-! ## Interpolation: elementary facts -/
 
 /-- Since `𝓑` is an algebra with unit, `Λ` is a free interpolation sequence if and only if every
 bounded sequence is the trace of a function of `𝓑` (p. 2). -/
@@ -63,6 +78,7 @@ theorem isFreeInterpolation_iff :
 /-- (a) implies (b) in Theorem A. -/
 theorem IsInterpolation.isFreeInterpolation (h : IsInterpolation Λ) : IsFreeInterpolation Λ
 
+/-- A subset of an interpolation sequence is an interpolation sequence. -/
 theorem IsInterpolation.mono {Λ' : Set ℂ} (h : IsInterpolation Λ) (hΛ : Λ' ⊆ Λ) :
     IsInterpolation Λ'
 

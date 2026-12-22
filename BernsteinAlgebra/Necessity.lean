@@ -54,8 +54,7 @@ private theorem norm_mul_prod_div_le {a : ℂ} {r K : ℝ} (hr : 0 < r) (s : Fin
     have hfd : ∀ z, ‖f z‖ = ‖z - w‖ * ‖dslope f w z‖ := fun z ↦ by
       rw [← norm_smul, sub_smul_dslope, hfw, sub_zero]
     have hgd : Differentiable ℂ g := by
-      have hd : Differentiable ℂ (dslope f w) := differentiableOn_univ.1
-        ((Complex.differentiableOn_dslope univ_mem).2 hf.differentiableOn)
+      have hd := differentiable_dslope hf w
       exact (hd.mul (by fun_prop)).div_const _
     have hgK : ∀ z ∈ sphere a r, ‖g z‖ ≤ K := by
       intro z hz
@@ -115,7 +114,7 @@ theorem HasPeakFunctions.conditionI (h : HasPeakFunctions Λ) : ConditionI Λ :=
       rw [Complex.sub_im] at h2
       linarith [abs_sub_abs_le_abs_sub z.im w.im]
     have h3 := hfle z
-    rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _)] at h3
+    rw [mul_exp_neg_mul_le_iff] at h3
     exact h3.trans (by gcongr)
   have hJ := sum_log_le_of_jensen hfB.1 hfw hr0 hK
     (s := (hd.finite_inter_closedBall w r).toFinset.erase w) fun v hv ↦ by

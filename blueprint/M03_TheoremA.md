@@ -10,9 +10,17 @@ variable {Λ : Set ℂ}
 def decayFactor (M : ℝ) (a z : ℂ) : ℂ :=
   csinc (z - a) ^ 3 * Complex.exp (I * (if a.im < 0 then 1 else -1) * M * (z - a))
 
+/-- The decay factor `w_λ` is `1` at `λ`. -/
 theorem decayFactor_self (M : ℝ) (a : ℂ) : decayFactor M a a = 1
 
+/-- The decay factor `w_λ` is entire. -/
 theorem differentiable_decayFactor (M : ℝ) (a : ℂ) : Differentiable ℂ (decayFactor M a)
+
+/-- `|e^{i σ M (z - a)}| ≤ e^{M |Im z| - M |Im a|}` for `M ≥ 0`, where `σ = 1` if `Im a < 0` and
+`σ = -1` otherwise. -/
+theorem norm_exp_signed_le {M : ℝ} (hM : 0 ≤ M) (a z : ℂ) :
+    ‖Complex.exp (I * (if a.im < 0 then 1 else -1) * M * (z - a))‖ ≤
+      Real.exp (M * |z.im| - M * |a.im|)
 
 /-- `|w_λ(z)| ≤ 2 e^{(M+3) |Im z|} e^{-(M-3) |Im λ|} / (1 + |z - λ|³)` (p. 5). -/
 theorem norm_decayFactor_le {M : ℝ} (hM : 0 ≤ M) (a z : ℂ) :

@@ -9,11 +9,14 @@ variable {Λ : Set ℂ} {f : ℂ → ℂ} {σ : ℝ}
 with `f` bounded on `ℝ`. -/
 theorem memBernsteinSpace_iff (hσ : 0 ≤ σ) : MemBernsteinSpace σ f ↔ OCS.MemBernstein σ f
 
+/-- Interpolation for `B_σ` in the sense of this paper and in the sense of [OS99] are the same. -/
 theorem isBernsteinInterpolating_iff (hσ : 0 ≤ σ) :
     IsBernsteinInterpolating σ Λ ↔ OCS.IsInterpolating σ Λ
 
+/-- The two-sided Carleson condition of this paper is that of [OS99]. -/
 theorem isTwoSidedCarleson_iff : IsTwoSidedCarleson Λ ↔ OCS.IsTwoSidedCarlesonSeq Λ
 
+/-- The upper density `D⁺(Λ)` of this paper is that of [OS99]. -/
 theorem upperDensity_eq : upperDensity Λ = OCS.upperDensity Λ
 
 /-- `𝓑` is the space of the entire functions of exponential type that are bounded on the real line
