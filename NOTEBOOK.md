@@ -22,7 +22,8 @@ The formalized proofs are those of the paper, with the repairs of section 1. In 
 - **Stability of the interpolation (p. 2)** is deduced from the formula of (d) ⇒ (a), which gives explicit constants, and not from the open mapping theorem.
 - **Baire's argument** is done in the whole space `ℓ^∞(Λ)` instead of its unit ball.
 - **Lemma 4.** The perturbed product is the one constructed in the formalization of [OS99] for zeros `γ_j + iδ_j`, for the constant weight; it is the product of the paper, translated by `1/2`.
-- **Jensen's formulas** are used as inequalities, proved by division by a finite Blaschke product.
+- **Jensen's formulas** are used as inequalities, proved by division by a finite Blaschke product (in the disc, one zero at a time).
+- **Necessity of (ii).** The point closest to `x` is taken in the finite set of points of the sum, not in `Λ`. The Blaschke condition for `Λ ∩ ℍ` goes through the convergence of `∑ Im λ/(1 + |λ|²)`.
 - **The function `G`** has canonical factors with real convergence constants, so that `φ + U = N|Im z|` holds exactly, where `U` is the potential of [OS99] of the weight `N/π - ∑ P_λ`. The computation of `Δφ` is replaced by this identity.
 
 ## 3. Quoted results that are proved here
@@ -32,6 +33,8 @@ The formalized proofs are those of the paper, with the repairs of section 1. In 
 - **Lemma 3 without Lemma 4.** Use `F₁(z) = 1 - e^{iz}` and `F₂(z) = 1 - sin z / z`. Both vanish at `0` and `|F₁(z)| + |F₂(z)| ≥ c min(1, |z|)`, so by stable interpolation there are `G₁, G₂` with `F₁(λ - z₀) G₁(λ) + F₂(λ - z₀) G₂(λ) = 1` on `Λ`, and `f = 1 - ∑ F_j(· - z₀) G_j`. No perturbed sine and no separation are needed.
 - **`Λ₀` without [OS99, Theorem 1].** `Λ₀ + 3i ⊂ {Im z > 1}` satisfies (i) and (ii), so it is covered by the case `Λ₊`, and interpolation is invariant under translations. Then [OS99] is used only through its Lemma 3.
 - **`Λ₊` with `∂̄`.** Peak functions for `Λ₊` can be obtained directly from Hörmander's theorem with weight `2(N|Im z| + log|B| 1_ℍ)`, without multipliers.
+
+- **Lemma 1 (i) without Cauchy's estimate.** Apply the bound of `|f(z)/(z - a)|` by the maximum principle (`norm_dslope_le`) to `f_λ` at its zero `a = λ'`, and evaluate at `z = λ`: `1/|λ - λ'| ≤ A e^{2C} e^{(B+C)|Im λ|}`.
 
 ## 5. Not formalized
 Facts of the introduction that no proof uses: Favorov's description of the zero sets of `𝓑`, and the remark that subsets of zero sets need not be zero sets; the description of `B_σ` by Fourier–Laplace transforms; the theory of the algebras `A_p`; the necessity of the density condition in [OS99, Theorem 1] (it is proved in the formalization of MR1682065).

@@ -241,7 +241,9 @@ review:
     - "Independent referee agents (reviews/rv1, rv2)"
     - "Joaquim Ortega-Cerdà (author of the source; direction)"
   notes: >-
-    Definitions, statements and proof documents were reviewed before the implementation. The main
+    Definitions, statements and proof documents were reviewed before the implementation. The few statements
+    added in answer to the reviews were not reviewed again; one of them needed a hypothesis more
+    (blueprint/QUALITY_PASS.md). The main
     statements are checked by lake comparator against the self-contained BernsteinAlgebraChallenge.lean.
 
 alignment:
