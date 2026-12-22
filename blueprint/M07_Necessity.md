@@ -1,0 +1,52 @@
+# M07 — Theorem B, necessity
+File `BernsteinAlgebra/Necessity.lean`. Depends on: M02, M06, M03 (only `TheoremA.lean` for names); vendored `OrtegaCerdaSeip/Products/Blaschke.lean`. Paper: p. 8, §3.1.
+
+## Statements
+```lean
+variable {Λ : Set ℂ}
+
+/-- **Jensen's inequality** in a disc: if `f` is entire, `f(a) = 1`, `|f| ≤ K` on the closed disc
+`D(a, r)` and `f` vanishes on the finite set `s ⊆ D(a, r) ∖ {a}`, then
+`∑_{w ∈ s} log (r / |a - w|) ≤ log K`. -/
+theorem sum_log_le_of_jensen {f : ℂ → ℂ} (hf : Differentiable ℂ f) {a : ℂ} (ha : f a = 1) {r K : ℝ}
+    (hr : 0 < r) (hK : ∀ z ∈ closedBall a r, ‖f z‖ ≤ K) {s : Finset ℂ}
+    (hs : ∀ w ∈ s, f w = 0 ∧ ‖a - w‖ ≤ r) :
+    ∑ w ∈ s, Real.log (r / ‖a - w‖) ≤ Real.log K
+
+/-- Necessity of condition (i). -/
+theorem HasPeakFunctions.conditionI (h : HasPeakFunctions Λ) : ConditionI Λ
+
+/-- Jensen's inequality in the upper half-plane for the function `f_λ(z) e^{i C z}`, after the
+estimate `1 - t ≤ log (1 / t)`: for `λ ∈ Λ`, `Im λ > 1`,
+`∑_{λ' ≠ λ, Im λ' > 1} Im λ' / |λ - conj λ'|² ≤ K`, with `K` independent of `λ`. -/
+theorem HasPeakFunctions.exists_sum_im_div_le (h : HasPeakFunctions Λ) :
+    ∃ K : ℝ, 0 < K ∧ ∀ a ∈ Λ, 1 < a.im → ∀ s : Finset ℂ,
+      (∀ w ∈ s, w ∈ Λ ∧ w ≠ a ∧ 1 < w.im) → ∑ w ∈ s, w.im / ‖a - conj w‖ ^ 2 ≤ K
+
+/-- Necessity of condition (ii) for the points in the upper half-plane. -/
+theorem HasPeakFunctions.exists_sum_upper_le (h : HasPeakFunctions Λ) :
+    ∃ K : ℝ, 0 < K ∧ ∀ x : ℝ, ∀ s : Finset ℂ, (∀ w ∈ s, w ∈ Λ ∧ 1 < w.im) →
+      ∑ w ∈ s, w.im / ‖(x : ℂ) - w‖ ^ 2 ≤ K
+
+/-- Necessity of condition (ii). -/
+theorem HasPeakFunctions.conditionII (h : HasPeakFunctions Λ) : ConditionII Λ
+```
+
+## Proofs
+**`sum_log_le_of_jensen`.** Either from Jensen's formula (`MeromorphicOn.circleAverage_log_norm`, Mathlib `Analysis/Complex/JensenFormula`; Tau Ceti has more forms in `Analysis/Complex/JensenFormula` and `Radial/Jensen`): the average of `log|f|` on the circle is
+`log|f(a)| + ∑_w ord_w(f) log(r/|a - w|)`, it is `≤ log K`, and the terms are `≥ 0`. Or directly: `g = f / ∏_{w ∈ s} b_w` with `b_w(z) = r(z - w)/(r² - conj(w - a)(z - a))` is holomorphic, `|b_w| = 1` on the circle, so
+`|g(a)| ≤ K` by the maximum principle, and `|b_w(a)| = |a - w|/r`. The points of `s` with `|a - w| = r` contribute `log 1 = 0` and can be dropped first. Note `w ≠ a` since `f(a) = 1`.
+
+**`conditionI`.** Let `A, B, C, f_λ` be as in (c), `r = |Im λ| + 1`. On `closedBall λ r`, `|Im z| ≤ 2|Im λ| + 1`, so `log|f_λ| ≤ log A + B|Im λ| + C(2|Im λ| + 1)`. `Λ` is discrete by `lemma1_i`. By `integratedCountingFun_eq_sum` and Jensen's
+inequality `N(λ, r) ≤ log A + B|Im λ| + 2C|Im λ| + C + log r ≤ (|log A| + B + 2C + 1) r`.
+
+**`exists_sum_im_div_le`.** Let `Im λ > 1` and `g(z) = f_λ(z) e^{iCz}`. For `Im z > 0`: `|g(z)| ≤ A e^{B Im λ} =: M`. `|g(λ)| = e^{-C Im λ}` and `g = 0` on `s`. Divide by the finite Blaschke product (`OCS.norm_le_mul_norm_finBlaschke`,
+`norm_finBlaschke`): `e^{-C Im λ} ≤ M ∏_{w ∈ s} ρ(λ, w)`, `ρ = OCS.pseudoHyp`. This is the inequality that the paper takes from Jensen's formula in the half-plane. So `∑ log(1/ρ(λ, w)) ≤ log A + (B + C) Im λ`.
+With `t = ρ²`, `1 - t ≤ log(1/t)` and `1 - ρ² = 4 Im λ Im w/|λ - conj w|²` (`one_sub_pseudoHyp_sq`): `4 Im λ ∑ Im w/|λ - conj w|² ≤ 2 (log A + (B + C) Im λ)`. Divide by `4 Im λ > 4`: the sum is `≤ (|log A| + B + C)/2`.
+*The paper takes the supremum over all `λ ∈ Λ ∩ ℍ`; this is not justified, because `(Im λ + 1)/Im λ` is not bounded when `Im λ → 0`. Only `Im λ > 1` is needed.*
+
+**`exists_sum_upper_le`.** Let `K` be the constant above. If no point of `Λ` has `Im > 1` the sums are empty. Otherwise let `a` be a point of `Λ ∩ {Im z > 1}` closest to `x` (it exists: `Λ` is discrete). For `w ∈ s`:
+`|a - conj w| ≤ |a - x| + |x - conj w| = |a - x| + |x - w| ≤ 2|x - w|`, so `Im w/|x - w|² ≤ 4 Im w/|a - conj w|²` (the paper has `2` instead of `4`). The term `w = a`, not included in the previous estimate, is `Im a/|x - a|² ≤ 1/Im a ≤ 1`.
+Total: `4K + 1`.
+
+**`conditionII`.** Apply the previous lemma to `Λ` and to `-Λ` (peak functions `f_λ(-z)`), and pass from finite sums to the `ℝ≥0∞`-valued sum (`ENNReal.tsum_le_of_sum_range_le`/`ENNReal.tsum_eq_iSup_sum`), splitting `|Im w| > 1` in `Im w > 1` and `Im w < -1`.

@@ -1,0 +1,43 @@
+# M05 — Lemma 3 and Theorem 2
+File `BernsteinAlgebra/Union.lean`. Depends on: M02, M03, M04. Paper: pp. 6–7.
+
+## Statements
+```lean
+variable {Λ : Set ℂ}
+
+/-- **Lemma 3** (p. 6), corrected.  Let `Λ ∈ Int 𝓑`.  There are `B, C > 0` such that for each
+`z₀ ∉ Λ` some `f ∈ 𝓑` satisfies `f(z₀) = 1`, `f = 0` on `Λ` and
+`sup_z |f(z)| e^{-C |Im z|} ≤ B e^{C |Im z₀|} / min(1, d(z₀, Λ))`.  The last bound is stated for all
+lower bounds `d ≤ 1` of the distances, which includes the case `Λ = ∅`. -/
+theorem lemma3 (h : IsInterpolation Λ) :
+    ∃ B C : ℝ, 0 < B ∧ 0 < C ∧ ∀ z₀ : ℂ, z₀ ∉ Λ → ∃ f : ℂ → ℂ, MemB f ∧ f z₀ = 1 ∧
+      (∀ w ∈ Λ, f w = 0) ∧ ∀ d : ℝ, 0 < d → d ≤ 1 → (∀ w ∈ Λ, d ≤ ‖z₀ - w‖) →
+        ∀ z : ℂ, ‖f z‖ * Real.exp (-C * |z.im|) ≤ B * Real.exp (C * |z₀.im|) / d
+
+/-- Lemma 3 as printed, with the bound `B e^{-C |Im z₀|} / d(z₀, Λ)`, is false: take `Λ = {0}` and
+`z₀ → ∞` on the real line. -/
+theorem lemma3_printed_false :
+    ∃ Λ : Set ℂ, IsInterpolation Λ ∧ ¬ ∃ B C : ℝ, 0 < B ∧ 0 < C ∧ ∀ z₀ : ℂ, z₀ ∉ Λ →
+      ∃ f : ℂ → ℂ, MemB f ∧ f z₀ = 1 ∧ (∀ w ∈ Λ, f w = 0) ∧
+        ∀ z : ℂ, ‖f z‖ * Real.exp (-C * |z.im|) ≤ B * Real.exp (-C * |z₀.im|) / infDist z₀ Λ
+
+/-- **Theorem 2** (p. 6): a weakly separated union of two interpolation sequences for `𝓑` is an
+interpolation sequence for `𝓑`. -/
+theorem theorem2 {Λ₁ Λ₂ : Set ℂ} (h₁ : IsInterpolation Λ₁) (h₂ : IsInterpolation Λ₂)
+    (h : IsWeaklySeparated (Λ₁ ∪ Λ₂)) : IsInterpolation (Λ₁ ∪ Λ₂)
+```
+
+## Proofs
+**`lemma3`.** By Theorem A, `Λ` is weakly separated: `|a - b| ≥ c₀ e^{-α|Im a|}` for `a ≠ b` in `Λ`. Let `c, K` be the constants of Lemma 4 and `M, σ` those of `stable_interpolation` for `C = 1`.
+Let `z₀ ∉ Λ`, `y = |Im z₀|`. If `Λ = ∅`, `f = 1`. Otherwise `Λ` is closed (discrete) and `D = min(1, dist(z₀, Λ)) > 0`; every `d` of the statement is `≤ D`.
+1. `Λ' = {w - z₀ : w ∈ Λ}`. If `a - z₀, b - z₀ ∈ Λ'` have imaginary parts of modulus `< 1`, then `|Im a| ≤ y + 1` and `|a - b| ≥ c₀ e^{-α} e^{-αy}`. Let `δ = c₁ e^{-αy}`, `c₁ = min(1/20, c₀ e^{-α}/10)`. Lemma 4 for `Λ', δ` gives `F`.
+   *Here is the gap of the paper*: for `z₀` not real, `δ` depends on `Im z₀`; so the constants of Lemma 4 have to be followed. They cost a factor `e^{α|Im z₀|}`, which the statement allows.
+2. For `w ∈ Λ`: `|F(w - z₀)| ≥ c min(δ, |w - z₀|) ≥ c δ D` (as `δ, D ≤ 1`). Put `v_w = 1/F(w - z₀)`, `|v_w| ≤ K_v := e^{αy}/(c c₁ D)`. By stable interpolation there is `G ∈ 𝓑`, `G = v` on `Λ`, `|G(z)| ≤ M K_v e^{σ|Im z|}`.
+3. `f(z) = 1 - F(z - z₀) G(z)`. `f(z₀) = 1`, `f = 0` on `Λ`, and `|f(z)| ≤ 1 + K e^{π|Im z| + πy} M K_v e^{σ|Im z|} ≤ (1 + KM/(c c₁)) e^{(π + σ)|Im z|} e^{(π+α)y}/D`.
+So `B = 1 + KM/(c c₁)`, `C = π + σ + α`. The paper translates `Λ` and applies the case `z₀ = 0` to `Λ - z₀`; translating only `F` avoids the constants of `Λ - z₀`.
+
+**`lemma3_printed_false`.** `Λ = {0}` is interpolating (constants). For `z₀ = n ∈ ℕ`, `n ≥ 1`, the printed bound at `z = z₀` says `1 ≤ B/n`: false for `n > B`.
+
+**`theorem2`.** We show (c) of Theorem A for `Λ₁ ∪ Λ₂`. Put `Λ₂' = Λ₂ ∖ Λ₁`, still interpolating. General step: if `Γ, Δ` are interpolating and disjoint, `Γ ∪ Δ` weakly separated, then there are peak functions for `λ ∈ Γ`:
+`|λ - w| ≥ d := min(1, c₀) e^{-α|Im λ|}` for `w ∈ Δ`; Lemma 3 for `Δ`, `z₀ = λ`, gives `g` with `g(λ) = 1`, `g = 0` on `Δ`, `|g(z)| ≤ B e^{C|Im λ|} e^{α|Im λ|}/min(1,c₀) · e^{C|Im z|}`. With `f_λ` the peak function of `Γ`,
+`h = f_λ g` is the peak function of `Γ ∪ Δ` at `λ`. Apply it to `(Λ₁, Λ₂')` and `(Λ₂', Λ₁)` and take the maximum of the constants. (The paper assumes tacitly `Λ₁ ∩ Λ₂ = ∅`.)
