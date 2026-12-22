@@ -32,3 +32,7 @@ Notation: `λ = a ∈ Λ`, `r = Im a + 1 ≤ 2 Im a`.
 * *Near points, `|a - w| ≤ r/2`.* `Im w ≤ Im a + r/2 ≤ 3r/2` and `|z - conj w| ≤ |z - w| + 2 Im w ≤ (1/2 + r/2) + 3r ≤ 4.5 r`, so `|z - conj w|/|z - w| ≤ 9r/|a - w|`. Hence `-log ρ(z, w) ≤ log 9 + log(r/|a - w|)`. As `r/|a - w| ≥ 2` and
   `9 ≤ 2⁴`, `log 9 ≤ 4 log(r/|a - w|)`. So the sum is `≤ 5 ∑ log(r/|a - w|) ≤ 5 N_Λ(a, r) ≤ 5 C r` by `sum_log_le_integratedCountingFun` and condition (i).
 Total: `log|B(z)| ≥ log|z - a| - 3 Im a - (8K₁ + 5C) · 2 Im a`.
+
+## Implementation notes
+* The three pointwise estimates (the factor of `a`, far points, near points) are private lemmas.
+* `K = 3 + 2 (8 K₁ + 5 C)`. In the factor of `a`, `log x ≤ x` is used in place of `x ≤ eˣ`.

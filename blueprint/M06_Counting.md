@@ -46,3 +46,9 @@ theorem ConditionII.neg (hii : ConditionII Λ) : ConditionII (-Λ)
 `tsum_comp_le_tsum_of_injective`).
 
 **`neg`.** `z ↦ -z` maps `Λ ∩ closedBall z t` onto `(-Λ) ∩ closedBall (-z) t`, so the counting functions agree. For (ii) the sum at `x` for `-Λ` is the sum at `-x` for `Λ` (`Equiv.tsum_eq`).
+
+## Implementation notes
+* `finite_inter_closedBall`, `countable`, `mono` of `IsDiscreteSeq` live in `WeakSeparation.lean` (M02).
+* `integratedCountingFun_eq_sum`: the integrand of a point at distance `ρ` is written as the indicator of `[ρ, r]`
+  times `t⁻¹`, so that no splitting of the integral is needed.
+* NOTEBOOK: on p. 8 the paper says that condition (ii) implies the weak separation; it is condition (i).
