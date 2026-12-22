@@ -1,0 +1,28 @@
+{
+  "challenge_module": "BernsteinAlgebraChallenge",
+  "solution_module": "BernsteinAlgebraSolution",
+  "theorem_names": [
+    "BernsteinAlgebra.theoremA",
+    "BernsteinAlgebra.theoremB",
+    "BernsteinAlgebra.theorem2",
+    "BernsteinAlgebra.lemma1_i",
+    "BernsteinAlgebra.lemma1_ii",
+    "BernsteinAlgebra.lemma3",
+    "BernsteinAlgebra.lemma3_printed_false",
+    "BernsteinAlgebra.lemma4",
+    "BernsteinAlgebra.stable_interpolation",
+    "BernsteinAlgebra.isFreeInterpolation_iff",
+    "BernsteinAlgebra.memB_iff_exists_memBernsteinSpace",
+    "BernsteinAlgebra.not_memB_polynomial",
+    "BernsteinAlgebra.isInterpolation_dyadicExample",
+    "BernsteinAlgebra.sum_abs_im_dyadicExample",
+    "BernsteinAlgebra.not_isBernsteinInterpolating_dyadicExample",
+    "BernsteinAlgebra.memBernsteinSpace_iff",
+    "BernsteinAlgebra.quoted_theorem_printed_false"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

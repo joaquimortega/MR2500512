@@ -27,7 +27,8 @@ variable {Λ : Set ℂ}
 
 /-- Uniform form of the estimate of the perturbed product: if the zeros `k ∈ ℤ` of `sin (π z)` are
 moved to `k + i η_k`, `|η_k| ≤ 1/2`, there is an entire function with these zeros and
-`c e^{π |Im z|} min(1, dist(z, zeros)) ≤ |F(z)| ≤ K e^{π |Im z|}`, with `c, K` independent of `η`. -/
+`c e^{π |Im z|} min(1, dist(z, zeros)) ≤ |F(z)| ≤ K e^{π |Im z|}`, where `c` and `K` do not
+depend on `η`. -/
 theorem exists_perturbed_sine :
     ∃ c K : ℝ, 0 < c ∧ 0 < K ∧ ∀ η : ℤ → ℝ, (∀ k, |η k| ≤ 1 / 2) →
       ∃ F : ℂ → ℂ, Differentiable ℂ F ∧ (∀ k : ℤ, F ((k : ℂ) + η k * I) = 0) ∧

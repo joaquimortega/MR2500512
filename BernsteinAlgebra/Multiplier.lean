@@ -14,8 +14,8 @@ public import OrtegaCerdaSeip.Lemma3.Main
 
 See `blueprint/M09_Multiplier.md`.  Section 3.2 of the paper, p. 9.  `Λ ⊆ {Im z > 1}` satisfies
 condition (ii).  `G` is a canonical product with zero set `Λ`, `B` the Blaschke product,
-`φ = log |G / B|` in the upper half-plane and `φ = log |G|` in the lower one, `Ψ = N |Im z| - φ`, and
-`h` is the multiplier of `Ψ` given by Lemma 3 of [OS99].
+`φ = log |G / B|` in the upper half-plane and `φ = log |G|` in the lower one, `Ψ = N |Im z| - φ`,
+and `h` is the multiplier of `Ψ` given by Lemma 3 of [OS99].
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology

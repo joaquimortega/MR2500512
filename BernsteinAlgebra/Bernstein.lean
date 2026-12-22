@@ -13,8 +13,8 @@ public import OrtegaCerdaSeip.Sufficiency.Theorem1
 /-!
 # M08 — The Bernstein spaces `B_σ` and the theorem of [OS99]
 
-See `blueprint/M08_Bernstein.md`.  The definitions of this paper agree with those of the formalization
-of J. Ortega-Cerdà, K. Seip, *Multipliers for entire functions and an interpolation problem of
+See `blueprint/M08_Bernstein.md`.  The definitions of this paper agree with those of the
+formalization of J. Ortega-Cerdà, K. Seip, *Multipliers for entire functions and an interpolation problem of
 Beurling* [OS99] (folder `OrtegaCerdaSeip`).  The quotation of its Theorem 1 on p. 3 uses a distance
 with which the statement is false (`quoted_theorem_printed_false`): the distance of [OS99] is
 `|z - ζ| / (1 + |z - conj ζ|)`.
@@ -39,8 +39,8 @@ theorem isBernsteinInterpolating_iff (hσ : 0 ≤ σ) :
   sorry
 
 /-- The statement quoted on pp. 2–3 is false with the distance `ρ(z, ζ) = |z - ζ| / (1 + |z - ζ|)`
-printed there: there is a sequence that is `ρ`-separated, satisfies the two-sided Carleson condition,
-has upper density `0`, and is not interpolating for any `B_σ` (the points `2^k i`, `2^k i + 1`). -/
+printed there: there is a sequence that is `ρ`-separated, satisfies the two-sided Carleson
+condition, has upper density `0`, and is not interpolating for any `B_σ` (the points `2^k i`, `2^k i + 1`). -/
 theorem quoted_theorem_printed_false :
     ∃ Λ : Set ℂ, (∃ δ : ℝ, 0 < δ ∧ ∀ a ∈ Λ, ∀ b ∈ Λ, a ≠ b → δ ≤ ‖a - b‖ / (1 + ‖a - b‖)) ∧
       OCS.IsTwoSidedCarlesonSeq Λ ∧ OCS.upperDensity Λ = 0 ∧
